@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { FlowLevel, Snapshot } from './types'
 import Calendar from './components/Calendar'
-import CycleDayDialog from './components/CycleDayDialog'
 import DaySheet from './components/DaySheet'
 import HistoryCard from './components/HistoryCard'
 import MenstrualHealthCard from './components/MenstrualHealthCard'
 import SettingsCard from './components/SettingsCard'
 import TrendsCard from './components/TrendsCard'
 import { todayISO } from './lib/dates'
-import { cycleDayLabel, predictNext } from './lib/cycle'
+import { predictNext } from './lib/cycle'
 import { DEFAULT_FLOW } from './lib/symptoms'
 import {
   FOLLOW_MAX_PX,
@@ -44,9 +43,7 @@ declare const __APP_VERSION__: number
 export default function App() {
   const [snap, setSnap] = useState<Snapshot>(() => loadSnapshot(storage))
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
-  // Day summary dialog (cycle-day position) shown on tap BEFORE the form. The
-  // notes & mood form (DaySheet) opens only when the user hits its button.
-  const [dialogDate, setDialogDate] = useState<string | null>(null)
+
   const [tab, setTab] = useState<Tab>('calendar')
   const now = new Date()
 
@@ -164,10 +161,7 @@ export default function App() {
     })
   }
 
-  const clearDay = () => {
-    if (!selectedDate) return
-    setSnap((s) => removeEntry(s, selectedDate))
-  }
+
 
   // Undo toast state — captures entries cleared by a destructive operation
   // so the user can restore them within a short window.
@@ -467,12 +461,10 @@ export default function App() {
         <main ref={setMainRef} className="flex min-h-0 flex-1 flex-col gap-4">
           <Calendar
             snap={snap}
-            selectedDate={dialogDate ?? selectedDate}
+            selectedDate={selectedDate}
             onSelect={(d) => {
-              // Tap opens the cycle-day summary dialog first; the form opens
-              // from its button. Clear any open form so dialogs never stack.
-              setSelectedDate(null)
-              setDialogDate(d)
+              // Show selected day content directly below the cycle-day summary.
+              setSelectedDate(d)
             }}
             onRangeComplete={commitRange}
             onRangeDelete={deleteRange}
@@ -481,34 +473,22 @@ export default function App() {
             onUndo={performUndo}
             onDismissUndo={dismissUndo}
           />
+          {selectedDate && (
+            <DaySheet
+              inline
+              date={selectedDate}
+              entry={selectedEntry}
+              onToggleFlow={toggleFlow}
+              onToggleSymptom={toggleSymptom}
+              onSaveNotes={saveNotes}
+              onClearDay={() => {
+                setSnap((s) => removeEntry(s, selectedDate))
+                setSelectedDate(null)
+              }}
+              onClose={() => setSelectedDate(null)}
+            />
+          )}
         </main>
-      )}
-
-      {dialogDate && (
-        <CycleDayDialog
-          date={dialogDate}
-          label={cycleDayLabel(snap.entries, dialogDate, snap.settings)}
-          onOpenForm={() => {
-            setSelectedDate(dialogDate)
-            setDialogDate(null)
-          }}
-          onClose={() => setDialogDate(null)}
-        />
-      )}
-
-      {selectedDate && (
-        <DaySheet
-          date={selectedDate}
-          entry={selectedEntry}
-          onToggleFlow={toggleFlow}
-          onToggleSymptom={toggleSymptom}
-          onSaveNotes={saveNotes}
-          onClearDay={() => {
-            clearDay()
-            setSelectedDate(null)
-          }}
-          onClose={() => setSelectedDate(null)}
-        />
       )}
 
       <span className="pointer-events-none fixed bottom-1 left-2 z-50 font-mono text-[10px] text-ink-soft">

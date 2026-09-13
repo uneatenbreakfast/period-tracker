@@ -59,4 +59,11 @@ describe('calendar ovulation marker', () => {
   it('removes calendar-only gap below view nav', () => {
     expect(appSource).toContain("tab === 'calendar' ? 'mb-0' : 'mb-5'")
   })
+
+  it('opens selected day content inline below the cycle-day summary', () => {
+    expect(appSource).not.toContain("import CycleDayDialog from './components/CycleDayDialog'")
+    expect(appSource).not.toContain('dialogDate')
+    expect(appSource).toContain('setSelectedDate(d)')
+    expect(appSource).toContain('inline')
+  })
 })
