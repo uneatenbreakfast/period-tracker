@@ -27,6 +27,13 @@ describe('calendar ovulation marker', () => {
     expect(source).not.toContain('showLegend')
   })
 
+  it('shows current day of cycle below the calendar grid', () => {
+    expect(source).toContain("import { cycleDayLabel, forecastWindow, historicalEstimates } from '../lib/cycle'")
+    expect(source).toContain('data-testid="calendar-cycle-day"')
+    expect(source).toContain("? `Day ${cycleDay.day}`")
+    expect(source).toContain("`Day ${cycleDay.day} of ${cycleDay.total}`")
+  })
+
   it('rounds month-tint corners without sharp L-shaped wraps', () => {
     expect(source).toContain('calStyle.monthTint')
     expect(source).toContain('futureMonthBackground(seg.monthKey, currentMonthKey, calStyle.monthTint, true)')

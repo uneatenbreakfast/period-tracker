@@ -14,7 +14,7 @@ import {
 } from '../lib/dates'
 import type { MonthRef } from '../lib/dates'
 import { cancelHaptic, hapticLongPress, hapticTick } from '../lib/haptics'
-import { forecastWindow, historicalEstimates } from '../lib/cycle'
+import { cycleDayLabel, forecastWindow, historicalEstimates } from '../lib/cycle'
 import {
   armDrag,
   beginDrag,
@@ -575,6 +575,10 @@ export default function Calendar({
     return /^\d{4}-\d{2}-\d{2}$/.test(label) ? label : null
   }
 
+  const cycleDay = useMemo(
+    () => cycleDayLabel(snap.entries, today, snap.settings),
+    [snap.entries, snap.settings, today],
+  )
   const saveEdit = () => {
     const ed = editRef.current
     if (!ed) return
@@ -1027,6 +1031,16 @@ export default function Calendar({
               </div>
             )
           })}
+      </div>
+      <div
+        data-testid="calendar-cycle-day"
+        className="mt-3 text-center text-sm font-bold text-ink-soft"
+      >
+        {cycleDay
+          ? cycleDay.total === null
+            ? `Day ${cycleDay.day}`
+            : `Day ${cycleDay.day} of ${cycleDay.total}`
+          : 'No cycle yet'}
       </div>
       {undoState && (
         <div className="animate-slide-up absolute bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full bg-ink px-4 py-2 shadow-lg">
