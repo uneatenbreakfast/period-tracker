@@ -1034,7 +1034,7 @@ export default function Calendar({
       </div>
       <div
         data-testid="calendar-cycle-day"
-        className="mt-3 text-center text-sm font-bold text-ink-soft"
+        className="mt-3 px-4 pb-8 text-center text-sm font-bold text-ink-soft"
       >
         {cycleDay
           ? cycleDay.total === null

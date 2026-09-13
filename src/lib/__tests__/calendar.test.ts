@@ -30,6 +30,7 @@ describe('calendar ovulation marker', () => {
   it('shows current day of cycle below the calendar grid', () => {
     expect(source).toContain("import { cycleDayLabel, forecastWindow, historicalEstimates } from '../lib/cycle'")
     expect(source).toContain('data-testid="calendar-cycle-day"')
+    expect(source).toContain('className="mt-3 px-4 pb-8 text-center text-sm font-bold text-ink-soft"')
     expect(source).toContain("? `Day ${cycleDay.day}`")
     expect(source).toContain("`Day ${cycleDay.day} of ${cycleDay.total}`")
   })
