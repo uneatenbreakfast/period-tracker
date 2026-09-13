@@ -43,7 +43,7 @@ declare const __APP_VERSION__: number
 
 export default function App() {
   const [snap, setSnap] = useState<Snapshot>(() => loadSnapshot(storage))
-  const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const [selectedDate, setSelectedDate] = useState<string | null>(todayISO())
   // Notes & mood form (DaySheet) opened from the inline day summary. Separate
   // from `selectedDate` so the summary stays beneath the calendar while the
   // form logs input, and so summary + form never stack in the same mount.
