@@ -611,7 +611,7 @@ export default function Calendar({
           never overlapped by scrolling day rows. */}
       <div
         data-calendar-weekdays
-        className="mb-1 bg-white px-4 pb-1.5 pt-3"
+        className="mb-1 bg-white px-4 pb-1.5 pt-3 shadow-sm"
       >
         <div className="grid grid-cols-7 text-center text-[11px] font-extrabold uppercase tracking-wider text-ink-soft">
           {(snap.settings.weekStartsSunday ? SUNDAY_FIRST_WEEKDAY_LABELS : WEEKDAY_LABELS).map((w) => (
