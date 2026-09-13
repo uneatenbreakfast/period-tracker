@@ -604,14 +604,14 @@ export default function Calendar({
   }
 
   return (
-    <div data-calendar className="relative flex min-h-0 flex-1 flex-col rounded-3xl bg-white p-5 shadow-[0_6px_24px_rgba(217,111,147,0.12)]">
+    <div data-calendar className="relative flex min-h-0 w-full flex-1 flex-col bg-white">
       {/* The history grows automatically when scroll reaches the top —
           no "Load older" button. */}
       {/* Weekday labels sit ABOVE the scroll box — always fully visible,
           never overlapped by scrolling day rows. */}
       <div
         data-calendar-weekdays
-        className="-mx-5 mb-1 bg-white px-5 pb-1.5 pt-3"
+        className="mb-1 bg-white px-4 pb-1.5 pt-3"
       >
         <div className="grid grid-cols-7 text-center text-[11px] font-bold uppercase tracking-wider text-ink-soft">
           {(snap.settings.weekStartsSunday ? SUNDAY_FIRST_WEEKDAY_LABELS : WEEKDAY_LABELS).map((w) => (
@@ -645,7 +645,7 @@ export default function Calendar({
             growFuture()
           }
         }}
-        className={`relative -mx-5 min-h-0 flex-1 overscroll-contain px-5 select-none touch-none ${
+        className={`relative min-h-0 flex-1 overscroll-contain px-4 select-none touch-none ${
           drag?.armed ? 'overflow-hidden' : 'overflow-y-auto'
         }`}
         onPointerMove={(e) => {
