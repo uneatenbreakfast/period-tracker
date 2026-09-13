@@ -2,12 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { FlowLevel, Snapshot } from './types'
 import Calendar from './components/Calendar'
 import DaySheet from './components/DaySheet'
+import DaySummary from './components/DaySummary'
 import HistoryCard from './components/HistoryCard'
 import MenstrualHealthCard from './components/MenstrualHealthCard'
 import SettingsCard from './components/SettingsCard'
 import TrendsCard from './components/TrendsCard'
 import { todayISO } from './lib/dates'
-import { predictNext } from './lib/cycle'
+import { cycleDayLabel, predictNext } from './lib/cycle'
 import { DEFAULT_FLOW } from './lib/symptoms'
 import {
   FOLLOW_MAX_PX,
@@ -43,7 +44,10 @@ declare const __APP_VERSION__: number
 export default function App() {
   const [snap, setSnap] = useState<Snapshot>(() => loadSnapshot(storage))
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
-
+  // Notes & mood form (DaySheet) opened from the inline day summary. Separate
+  // from `selectedDate` so the summary stays beneath the calendar while the
+  // form logs input, and so summary + form never stack in the same mount.
+  const [formDate, setFormDate] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('calendar')
   const now = new Date()
 
@@ -120,45 +124,50 @@ export default function App() {
 
   const prediction = useMemo(() => predictNext(snap.entries, snap.settings), [snap.entries, snap.settings])
 
-  const selectedEntry = selectedDate ? getEntry(snap, selectedDate) : undefined
+  const selectedEntry = formDate ? getEntry(snap, formDate) : undefined
 
   const apply = (date: string, patch: Partial<Snapshot['entries'][number]>) => {
     setSnap((s) => upsertReact(s, date, patch))
   }
 
   const toggleFlow = (flow: FlowLevel) => {
-    if (!selectedDate) return
-    const entry = getEntry(snap, selectedDate)
+    if (!formDate) return
+    const entry = getEntry(snap, formDate)
     if (entry?.flow === flow) {
       // tapping the active flow clears it; drop the day if nothing else remains
       setSnap((s) => {
-        const next = upsertReact(s, selectedDate, { flow: undefined })
-        const e = getEntry(next, selectedDate)
-        if (e && !e.flow && e.symptoms.length === 0 && !e.notes) return removeEntry(next, selectedDate)
+        const next = upsertReact(s, formDate, { flow: undefined })
+        const e = getEntry(next, formDate)
+        if (e && !e.flow && e.symptoms.length === 0 && !e.notes) return removeEntry(next, formDate)
         return next
       })
     } else {
-      apply(selectedDate, { flow })
+      apply(formDate, { flow })
     }
   }
 
   const toggleSymptom = (key: string) => {
-    if (!selectedDate) return
-    const entry = getEntry(snap, selectedDate)
+    if (!formDate) return
+    const entry = getEntry(snap, formDate)
     const symptoms = entry?.symptoms.includes(key)
       ? entry.symptoms.filter((k) => k !== key)
       : [...(entry?.symptoms ?? []), key]
-    apply(selectedDate, { symptoms })
+    apply(formDate, { symptoms })
   }
 
   const saveNotes = (notes: string) => {
-    if (!selectedDate) return
+    if (!formDate) return
     setSnap((s) => {
-      const next = upsertReact(s, selectedDate, { notes })
-      const e = getEntry(next, selectedDate)
-      if (e && !e.flow && e.symptoms.length === 0 && !e.notes) return removeEntry(next, selectedDate)
+      const next = upsertReact(s, formDate, { notes })
+      const e = getEntry(next, formDate)
+      if (e && !e.flow && e.symptoms.length === 0 && !e.notes) return removeEntry(next, formDate)
       return next
     })
+  }
+
+  const clearDay = (date: string) => {
+    setSnap((s) => removeEntry(s, date))
+    setFormDate(null)
   }
 
 
@@ -463,7 +472,9 @@ export default function App() {
             snap={snap}
             selectedDate={selectedDate}
             onSelect={(d) => {
-              // Show selected day content directly below the cycle-day summary.
+              // Tap opens the inline day summary beneath the calendar; clear
+              // any open form so summary and form never stack.
+              setFormDate(null)
               setSelectedDate(d)
             }}
             onRangeComplete={commitRange}
@@ -474,21 +485,28 @@ export default function App() {
             onDismissUndo={dismissUndo}
           />
           {selectedDate && (
-            <DaySheet
-              inline
+            <DaySummary
               date={selectedDate}
-              entry={selectedEntry}
-              onToggleFlow={toggleFlow}
-              onToggleSymptom={toggleSymptom}
-              onSaveNotes={saveNotes}
-              onClearDay={() => {
-                setSnap((s) => removeEntry(s, selectedDate))
-                setSelectedDate(null)
+              label={cycleDayLabel(snap.entries, selectedDate, snap.settings)}
+              onOpenForm={() => {
+                setFormDate(selectedDate)
               }}
               onClose={() => setSelectedDate(null)}
             />
           )}
         </main>
+      )}
+
+      {formDate && (
+        <DaySheet
+          date={formDate}
+          entry={selectedEntry}
+          onToggleFlow={toggleFlow}
+          onToggleSymptom={toggleSymptom}
+          onSaveNotes={saveNotes}
+          onClearDay={() => clearDay(formDate)}
+          onClose={() => setFormDate(null)}
+        />
       )}
 
       <span className="pointer-events-none fixed bottom-1 left-2 z-50 font-mono text-[10px] text-ink-soft">

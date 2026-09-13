@@ -1,7 +1,7 @@
 // Bloom scrollable calendar E2E — months list, initial scroll to today,
 // INFINITE back-scroll (auto-loads months at the top, no cap/button),
 // historical ovulation/fertile markers on past months, note symbols,
-// day tap → cycle-day dialog → notes form, range extension to old entries,
+// day tap → inline summary → notes form modal, range extension to old entries,
 // Today pill re-scroll.
 // Prereq: dev server (bun run dev --port 5174), then:
 //   NODE_PATH=/mnt/c/Repos/bookmarker/node_modules node bloom-calendar-e2e.cjs
@@ -296,72 +296,54 @@ const monthStr = (i) => `${Math.floor(i / 12)}-${((i % 12) + 12) % 12}`;
   await page.setViewportSize({ width: 430, height: 932 });
   await page.waitForTimeout(250);
 
-  // STEP 4 — tap old period day (scrolled away) → cycle-day summary dialog →
-  // "Open notes & mood" → DaySheet for that date.
+  // STEP 4 — tap old period day (scrolled away) → INLINE day summary under the
+  // calendar's cycle-day text (NOT a modal dialog) → "Open notes & mood" →
+  // DaySheet modal for that date.
   await page.click(`button[aria-label="${oldDay}"]`);
   await page.waitForTimeout(300);
   const oldTitle = new Date(oldY, oldM, +oldDay.slice(8)).toLocaleDateString('en-US', {
     weekday: 'long', month: 'long', day: 'numeric' });
-  const dialog = await page.evaluate(() => {
-    const d = document.querySelector('[role="dialog"]');
-    return d ? { label: d.getAttribute('aria-label') || '', text: d.textContent || '' } : null;
-  });
-  if (dialog && dialog.label.includes(oldTitle)) ok(`old day tap opens cycle-day dialog (${oldTitle})`);
-  else fail('cycle-day dialog for old day missing: ' + JSON.stringify(dialog));
 
-  // STEP 4a — summary sheet is NON-modal: no backdrop blur, and it lives inside
-  // the calendar scroller so wheel/touch gestures scroll the grid behind it.
-  const sheetChrome = await page.evaluate(() => {
-    const d = document.querySelector('[role="dialog"]');
-    const scroller = document.querySelector('[data-calendar-scroll]');
-    if (!d || !scroller) return { err: 'dialog or scroller missing' };
-    const cs = getComputedStyle(d);
-    return {
-      insideScroller: scroller.contains(d),
-      backdropFilter: cs.backdropFilter,
-      scrollTopBefore: scroller.scrollTop,
-    };
+  // Tap shows an inline summary, not a cycle-day dialog.
+  if (await page.locator('[data-day-summary]').count() === 1) ok(`old day tap shows inline day summary (${oldTitle})`);
+  else fail('inline day summary for old day missing after tap');
+  if (await page.locator('[role="dialog"]').count() === 0) ok('no cycle-day dialog on tap — summary is inline');
+  else fail('cycle-day dialog still opens on tap');
+
+  // The inline summary sits directly BELOW the calendar's "day of cycle" text
+  // (which lives at the end of the calendar's own scroll box).
+  const summaryBelow = await page.evaluate(() => {
+    const cyc = document.querySelector('[data-testid="calendar-cycle-day"]');
+    const sum = document.querySelector('[data-day-summary]');
+    if (!cyc || !sum) return null;
+    const cr = cyc.getBoundingClientRect();
+    const sr = sum.getBoundingClientRect();
+    return cr.bottom <= sr.top + 1;
   });
-  if (sheetChrome.err) fail('sheet chrome inspect failed: ' + sheetChrome.err);
-  else if (!sheetChrome.insideScroller) fail('cycle-day dialog not inside [data-calendar-scroll] (scroll pass-through impossible)');
-  else ok('cycle-day dialog renders inside calendar scroller');
-  if (!sheetChrome.backdropFilter || !sheetChrome.backdropFilter.includes('blur(')) ok(`cycle-day dialog has no backdrop blur (backdropFilter="${sheetChrome.backdropFilter}")`);
-  else fail('cycle-day dialog still blurs background: ' + sheetChrome.backdropFilter);
-  // The dialog must not freeze the grid: with it open, the scroller stays
-  // native-scrollable (no page-level scroll lock is ever applied for a dialog —
-  // only for drag/edit) AND a wheel over the dim backdrop scrolls the box.
-  const lockState = await page.evaluate(() => {
-    const s = document.querySelector('[data-calendar-scroll]');
-    return {
-      scrollLocked: getComputedStyle(document.body).overflow === 'hidden'
-        || getComputedStyle(document.documentElement).overflow === 'hidden',
-      touchLocked: getComputedStyle(s).touchAction === 'none',
-      overflowY: getComputedStyle(s).overflowY,
-    };
-  });
-  if (!lockState.scrollLocked && lockState.overflowY === 'auto')
-    ok(`dialog does not lock page/canvas scroll (overflowY=${lockState.overflowY}, body overflow auto)`);
-  else fail('dialog locked page scroll: ' + JSON.stringify(lockState));
-  // Direct scroller scroll with the dialog open — proves the grid still scrolls
-  // and the summary sheet survives it (stays anchored to the viewport bottom).
-  const scrollLive = await page.evaluate(() => {
-    const s = document.querySelector('[data-calendar-scroll]');
-    const before = s.scrollTop;
-    s.scrollTop += 300;
-    const after = s.scrollTop;
-    const sheet = document.querySelector('[role="dialog"]');
-    const r = sheet ? sheet.getBoundingClientRect() : null;
-    return { before, after, moved: after !== before, sheetTop: r ? Math.round(r.top) : -1 };
-  });
-  if (scrollLive.moved && scrollLive.sheetTop >= 0)
-    ok(`calendar scrolls behind open dialog (scrollTop ${scrollLive.before} → ${scrollLive.after}, sheet still visible top=${scrollLive.sheetTop})`);
-  else fail('calendar did not scroll behind dialog: ' + JSON.stringify(scrollLive));
-  await page.click('button:has-text("Open notes")');
+  if (summaryBelow) ok('inline summary sits below the cycle-day text');
+  else fail('inline summary not below cycle-day text: ' + summaryBelow);
+  const sumText = await page.locator('[data-day-summary]').innerText();
+  if (/Day \d+ of \d+/.test(sumText) || sumText.includes('No cycle yet')) ok('inline summary shows day-of-cycle label');
+  else fail('inline summary missing day label: ' + sumText.slice(0, 80));
+
+  // Opening the notes form from the summary → DaySheet MODAL (full form).
+  await page.click('[data-day-summary] button:has-text("Open notes")');
   await page.waitForTimeout(300);
-  const sheet = await page.evaluate(() => document.body.innerText);
-  if (sheet.includes(oldTitle) && sheet.toUpperCase().includes('PERIOD FLOW')) ok('notes form opens from dialog (' + oldTitle + ')');
-  else fail('notes form for old day missing: ' + JSON.stringify(sheet.slice(0, 120)));
-  await page.click('button[aria-label="Close"]');
+  const modal = await page.evaluate(() => {
+    const sheets = [...document.querySelectorAll('[data-sheet]')];
+    const body = document.body.innerText;
+    return {
+      sheetCount: sheets.length,
+      isModal: sheets.length === 1 && /fixed inset-0/.test(sheets[0].className),
+      hasFlow: body.toUpperCase().includes('PERIOD FLOW'),
+    };
+  });
+  if (modal.sheetCount === 1 && modal.isModal && modal.hasFlow) ok('notes form opens from summary as a MODAL (' + oldTitle + ')');
+  else fail('notes form for old day not a modal: ' + JSON.stringify(modal));
+  await page.click('[data-sheet] button[aria-label="Close"]');
+  await page.waitForTimeout(300);
+  // Closing the modal returns to the inline summary, which is then dismissed.
+  await page.click('[data-day-summary] button[aria-label="Close"]');
   await page.waitForTimeout(300);
 
   // STEP 5 — Today pill scrolls box back to current month (page stays put)
@@ -429,17 +411,14 @@ const monthStr = (i) => `${Math.floor(i / 12)}-${((i % 12) + 12) % 12}`;
     if (stored.length === rangeLen && stored.every((e) => e.flow === 'medium'))
       ok(`range persisted as ${rangeLen} flow days (medium default)`);
     else fail('range entries wrong: ' + JSON.stringify(stored.map((e) => e.date + ':' + e.flow)));
-    // click still works post-drag: day before range opens the cycle dialog
+    // click still works post-drag: day before range opens the inline summary
     const clickDay = isoAdd(dragStartISO, -1);
     await page.click(`button[aria-label="${clickDay}"]`);
     await page.waitForTimeout(300);
-    const dialog2 = await page.evaluate(() => {
-      const d = document.querySelector('[role="dialog"]');
-      return d ? (d.getAttribute('aria-label') || '') : '';
-    });
-    if (dialog2.includes('cycle day')) ok('plain click after drag still opens cycle-day dialog');
-    else fail('click after drag did not open dialog: ' + dialog2);
-    await page.click('button[aria-label="Close"]');
+    const summaryAfter = await page.evaluate(() => document.querySelector('[data-day-summary]') !== null);
+    if (summaryAfter) ok('plain click after drag still opens inline day summary');
+    else fail('click after drag did not open inline summary');
+    await page.click('[data-day-summary] button[aria-label="Close"]');
     await page.waitForTimeout(300);
   }
 

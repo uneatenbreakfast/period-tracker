@@ -4,7 +4,6 @@ import { fromISODate } from '../lib/dates'
 import { FLOW_LEVELS, orderedSymptomKeys, SYMPTOMS } from '../lib/ui'
 
 interface DaySheetProps {
-  inline?: boolean
   date: string
   entry: DayEntry | undefined
   onToggleFlow: (flow: FlowLevel) => void
@@ -15,7 +14,6 @@ interface DaySheetProps {
 }
 
 export default function DaySheet({
-  inline = false,
   date,
   entry,
   onToggleFlow,
@@ -40,11 +38,11 @@ export default function DaySheet({
   return (
     <div
       data-sheet
-      className={inline ? 'w-full border-t border-rose-100 bg-white px-4 pb-5 pt-4' : 'fixed inset-0 z-20 flex items-end justify-center bg-ink/30'}
-      onClick={inline ? undefined : onClose}
+      className="fixed inset-0 z-20 flex items-end justify-center bg-ink/30"
+      onClick={onClose}
     >
       <div
-        className={inline ? 'w-full' : 'max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-2xl'}
+        className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-1 flex items-start justify-between">

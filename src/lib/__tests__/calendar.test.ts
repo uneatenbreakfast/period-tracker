@@ -60,10 +60,18 @@ describe('calendar ovulation marker', () => {
     expect(appSource).toContain("tab === 'calendar' ? 'mb-0' : 'mb-5'")
   })
 
-  it('opens selected day content inline below the cycle-day summary', () => {
-    expect(appSource).not.toContain("import CycleDayDialog from './components/CycleDayDialog'")
-    expect(appSource).not.toContain('dialogDate')
+  it('shows tapped day summary inline under the calendar, form stays a modal', () => {
+    // First stage (day label + "Open notes & mood" button) renders inline
+    // beneath the calendar's cycle-day text, not in a modal.
+    expect(appSource).toContain("import DaySummary from './components/DaySummary'")
+    expect(appSource).toContain('<DaySummary')
+    expect(appSource).toContain('onOpenForm={() => {')
+    // Tapping a day only sets the inline summary date.
     expect(appSource).toContain('setSelectedDate(d)')
-    expect(appSource).toContain('inline')
+    // The DaySheet form is NOT inline — it stays a modal opened by the button.
+    expect(appSource).not.toContain('<DaySheet\n              inline')
+    expect(appSource).not.toContain('inline\n              date=')
+    expect(appSource).toContain('formDate && (')
+    expect(appSource).toContain('<DaySheet')
   })
 })
