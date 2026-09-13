@@ -29,14 +29,14 @@ describe('mixHex / darken / lighten', () => {
   })
 
   it('darken moves toward black', () => {
-    // lavender-100 #e4dcf3 darken 0.42 ≈ the old lavender-700 text shade
-    expect(darken('#e4dcf3', 0.42)).toBe('#84808d')
+    // gray-200 #e5e7eb darken 0.42
+    expect(darken('#e5e7eb', 0.42)).toBe('#858688')
     expect(darken('#ffffff', 1)).toBe('#000000')
   })
 
   it('lighten moves toward white', () => {
-    // lavender-400 #b9a7d9 lighten 0.55 ≈ the old lavender-100 ring shade
-    expect(lighten('#b9a7d9', 0.55)).toBe('#e0d7ee')
+    // gray-400 #9ca3af lighten 0.55
+    expect(lighten('#9ca3af', 0.55)).toBe('#d2d6db')
     expect(lighten('#000000', 1)).toBe('#ffffff')
   })
 
@@ -53,8 +53,8 @@ describe('contrastRing', () => {
   })
 
   it('darkened fill shade on light fills', () => {
-    // lavender-100 fill → darken 0.62
-    expect(contrastRing('#e4dcf3')).toBe('#57545c')
+    // gray-200 fill → darken 0.62
+    expect(contrastRing('#e5e7eb')).toBe('#575859')
     // sage-100 fill → darken 0.62
     expect(contrastRing('#e3eddd')).toBe('#565a54')
     // pure white → mid-gray
@@ -85,11 +85,11 @@ describe('hexToHsv / hsvToHex', () => {
   })
 
   it('maps known hue wedges', () => {
-    // lavender-400 #b9a7d9 — d > r indicates a blue-ish hue (r < b)
-    const { h, s } = hexToHsv('#b9a7d9')
-    expect(h).toBeGreaterThan(200)
-    expect(h).toBeLessThan(300)
-    expect(s).toBeGreaterThan(0.2)
+    // gray-400 remains low-saturation blue-gray
+    const gray = hexToHsv('#9ca3af')
+    expect(gray.h).toBeGreaterThan(200)
+    expect(gray.h).toBeLessThan(240)
+    expect(gray.s).toBeLessThan(0.15)
     // orange/peach — r > g > b
     expect(hexToHsv('#f4a88e').h).toBeGreaterThan(10)
     expect(hexToHsv('#f4a88e').h).toBeLessThan(40)

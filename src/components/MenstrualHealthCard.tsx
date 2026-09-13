@@ -160,7 +160,7 @@ export default function MenstrualHealthCard({
       </div>
 
       <div className="mt-4 flex flex-col gap-2 border-t border-rose-50 pt-3">
-        <div className="flex items-center gap-3 rounded-2xl bg-lavender-50 px-4 py-2.5 text-lavender-700">
+        <div className="flex items-center gap-3 rounded-2xl bg-gray-100 px-4 py-2.5 text-gray-700">
           <span className="text-lg">🌸</span>
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider opacity-70">Fertile window</p>

@@ -260,12 +260,12 @@ describe('cellFillStyle', () => {
 
   it('fertile: fill + darkened text shade', () => {
     expect(cellFillStyle(null, true, false, false, false, style)).toEqual({
-      backgroundColor: '#e4dcf3',
-      color: '#84808d',
+      backgroundColor: '#e5e7eb',
+      color: '#858688',
     })
     expect(cellFillStyle('start', false, false, false, true, style, 'fertile')).toEqual({
-      backgroundColor: '#e4dcf3',
-      color: '#84808d',
+      backgroundColor: '#e5e7eb',
+      color: '#858688',
     })
   })
 
@@ -325,7 +325,7 @@ describe('cellFillStyle', () => {
 
 describe('ovulationRing', () => {
   it('lightens the ovulation color ~55% toward white', () => {
-    expect(ovulationRing(DEFAULT_CALENDAR_STYLE)).toBe('#e0d7ee')
+    expect(ovulationRing(DEFAULT_CALENDAR_STYLE)).toBe('#d2d6db')
     expect(ovulationRing({ ...DEFAULT_CALENDAR_STYLE, ovulation: '#000000' })).toBe('#8c8c8c')
   })
 })
@@ -350,7 +350,7 @@ describe('selectionRingColor', () => {
   })
 
   it('darkened ring on light fertile/safe fills (never white-on-white)', () => {
-    expect(selectionRingColor('middle', 'fertile', style)).toBe('#57545c')
+    expect(selectionRingColor('middle', 'fertile', style)).toBe('#575859')
     expect(selectionRingColor('middle', 'safe', style)).toBe('#565a54')
   })
 

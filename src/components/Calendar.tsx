@@ -786,7 +786,7 @@ export default function Calendar({
                     'flex aspect-square select-none items-center justify-center text-sm transition-colors touch-none'
                   cls += ' ' + cellLayoutClass(shape)
                   if (!cell.inMonth) cls += ' opacity-15 text-ink-soft/40'
-                  // Fill: shapes paint rose/lavender/sage depending on range;
+                  // Fill: shapes paint rose/gray/sage depending on range;
                   // unshaped cells stay transparent so the tint segments show.
                   cls += ' ' + cellFillClass(shape, isFertile, isPredicted, isSafe, monthTint, shapeOrigin)
                   // User-pickable colors (BLOOM-0022) — inline styles replace

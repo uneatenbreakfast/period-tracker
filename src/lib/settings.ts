@@ -4,13 +4,13 @@ import type { CalendarStyle, Settings } from '../types'
 export const DEFAULT_CALENDAR_STYLE: CalendarStyle = {
   period: '#f2318c', // Fitbit period pink (calendar + trends bars)
   predicted: '#e89db9', // rose-300 (dashed outline)
-  fertile: '#e4dcf3', // lavender-100
-  ovulation: '#b9a7d9', // lavender-400
+  fertile: '#e5e7eb', // gray-200
+  ovulation: '#9ca3af', // gray-400
   safe: '#e3eddd', // sage-100
-  monthTint: '#e5e7eb', // neutral gray wash behind alternating months
+  monthTint: '#dfe3e8', // light gray: visible wash on cream bg (≠ fertile #e5e7eb)
   trendFertile: '#99d6f2', // Fitbit fertile-window blue (trends bars)
   trendOvulation: '#4bb5e5', // marker circle on cycle bars (reference blue)
-  ringFollicular: '#e4dcf3', // lavender-100
+  ringFollicular: '#e5e7eb', // gray-200
   ringOvulation: '#f4a88e', // peach-400
   ringLuteal: '#8fae8b', // sage-400
 }
@@ -60,9 +60,9 @@ export function sanitizeCalendarStyle(raw: Partial<CalendarStyle> | null | undef
   ] as const) {
     const v = raw[key]
     // Legacy default #dfe3e8 (near-white gray) was invisible on the cream page
-    // — treat it as "unset" so those blobs inherit the visible lavender default.
-    const LEGACY_MONTH_TINT = '#dfe3e8'
-    const isLegacyTint = key === 'monthTint' && typeof v === 'string' && v.toLowerCase() === LEGACY_MONTH_TINT
+    // Migrate old lavender and invisible gray defaults to the shipped gray.
+    const LEGACY_MONTH_TINTS = ['#e0d6f2', '#dfe3e8']
+    const isLegacyTint = key === 'monthTint' && typeof v === 'string' && LEGACY_MONTH_TINTS.includes(v.toLowerCase())
     if (typeof v === 'string' && HEX_RE.test(v) && !isLegacyTint) {
       out[key] = v.length === 4 ? expandHex(v.toLowerCase()) : v.toLowerCase()
     }

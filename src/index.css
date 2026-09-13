@@ -17,11 +17,12 @@
   --color-rose-500: #d96f93;
   --color-rose-700: #b95c7e;
 
-  --color-lavender-50: #f1ecfa;
-  --color-lavender-100: #e4dcf3;
-  --color-lavender-200: #c9b8e3;
-  --color-lavender-400: #b9a7d9;
-  --color-lavender-700: #8470b5;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-700: #4b5563;
 
   --color-peach-50: #fff0e6;
   --color-peach-100: #ffe3d3;
@@ -32,7 +33,7 @@
   --color-sage-100: #e3eddd;
   --color-sage-400: #8fae8b;
 
-  --color-month-tint: #e0d6f2; /* light lavender: visible wash on cream bg (≠ fertile #e4dcf3) */
+  --color-month-tint: #dfe3e8; /* light gray wash, distinct from fertile #e5e7eb */
 }
 
 body {

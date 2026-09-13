@@ -91,8 +91,8 @@ export default function DaySheet({
                   onClick={() => onToggleSymptom(s.key)}
                   className={`rounded-full px-3.5 py-2 text-sm font-semibold transition-all ${
                     active
-                      ? 'bg-lavender-400 text-white shadow-[0_3px_10px_rgba(185,167,217,0.45)]'
-                      : 'bg-lavender-50 text-lavender-700 hover:bg-lavender-100'
+                      ? 'bg-gray-400 text-white shadow-[0_3px_10px_rgba(156,163,175,0.45)]'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   }`}
                 >
                   {s.emoji} {s.label}

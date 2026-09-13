@@ -230,7 +230,7 @@ export default function SettingsCard({ settings, onChange, onExport, onImport, o
           </div>
         ))}
         <p className="text-[11px] font-semibold text-ink-soft/70">
-          Defaults: Bloom&apos;s pastel rose · lavender · peach · sage palette.
+          Defaults: Bloom&apos;s pastel rose · gray · peach · sage palette.
         </p>
       </div>
       <div className="mt-5 flex flex-col gap-2 border-t border-rose-100 pt-4">
