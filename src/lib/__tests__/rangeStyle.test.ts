@@ -260,12 +260,12 @@ describe('cellFillStyle', () => {
 
   it('fertile: fill + darkened text shade', () => {
     expect(cellFillStyle(null, true, false, false, false, style)).toEqual({
-      backgroundColor: '#e5e7eb',
-      color: '#858688',
+      backgroundColor: '#99d6f2',
+      color: '#597c8c',
     })
     expect(cellFillStyle('start', false, false, false, true, style, 'fertile')).toEqual({
-      backgroundColor: '#e5e7eb',
-      color: '#858688',
+      backgroundColor: '#99d6f2',
+      color: '#597c8c',
     })
   })
 
@@ -350,7 +350,7 @@ describe('selectionRingColor', () => {
   })
 
   it('darkened ring on light fertile/safe fills (never white-on-white)', () => {
-    expect(selectionRingColor('middle', 'fertile', style)).toBe('#575859')
+    expect(selectionRingColor('middle', 'fertile', style)).toBe('#3a515c')
     expect(selectionRingColor('middle', 'safe', style)).toBe('#565a54')
   })
 

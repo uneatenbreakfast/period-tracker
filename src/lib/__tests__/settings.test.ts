@@ -143,6 +143,10 @@ describe('sanitizeCalendarStyle', () => {
     expect(sanitizeSettings(legacy).style).toEqual(DEFAULT_CALENDAR_STYLE)
   })
 
+  it('uses light blue for fertile and ovulation-day calendar backgrounds', () => {
+    expect(DEFAULT_CALENDAR_STYLE.fertile).toBe('#99d6f2')
+  })
+
   it('monthTint default is a visible gray, distinct from fertile', () => {
     // The shipped default must read as a tint against the cream page (#fff7f4),
     // and must NOT equal the fertile fill (#e5e7eb) — an identical tint would
