@@ -9,7 +9,6 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain('testId="calendar-ovulation-icon"')
     expect(source).not.toContain('{isOvulation && !shape && (')
     expect(source).toContain("aria-label={testId ? 'Ovulation day' : undefined}")
-    expect(source).toContain('dataLegend="ovulation"')
     expect(source).toContain('function OvulationMarker')
     expect(source).toContain('className="pointer-events-none absolute right-0.5 top-0.5 z-20"')
     expect(source).not.toContain('right-1 top-1')
@@ -20,6 +19,12 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain('{isToday && !isSelected ? (')
     expect(source).toContain('h-8 w-8 rounded-full border-2')
     expect(source).not.toContain('bottom-1 left-1/2 z-10 h-1 w-1')
+  })
+
+  it('does not render a calendar legend', () => {
+    expect(source).not.toContain('data-testid="calendar-legend"')
+    expect(source).not.toContain('data-legend=')
+    expect(source).not.toContain('showLegend')
   })
 
   it('rounds month-tint corners without sharp L-shaped wraps', () => {

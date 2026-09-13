@@ -78,12 +78,11 @@ function NoteIcon(props: React.SVGProps<SVGSVGElement>) {
   )
 }
 
-/** One ovulation marker recipe, shared by calendar cells and legend. */
-function OvulationMarker({ className = '', style, testId, dataLegend }: { className?: string; style: React.CSSProperties; testId?: string; dataLegend?: string }) {
+/** One ovulation marker recipe shared by calendar cells. */
+function OvulationMarker({ className = '', style, testId }: { className?: string; style: React.CSSProperties; testId?: string }) {
   return (
     <span
       data-testid={testId}
-      data-legend={dataLegend}
       aria-label={testId ? 'Ovulation day' : undefined}
       className={`flex h-3 w-3 items-center justify-center rounded-full bg-white ${className}`}
       style={{ boxShadow: `0 0 0 2px ${style.color}` }}
@@ -106,7 +105,7 @@ export default function Calendar({
 }: CalendarProps) {
   const today = todayISO()
   const currentMonthKey = today.slice(0, 7)
-  // User-pickable calendar colors (BLOOM-0022) — drives cells + legend fills.
+  // User-pickable calendar colors (BLOOM-0022) — drives cell fills.
   const calStyle = snap.settings.style
   // The window shows the last PAST_MONTHS months plus FUTURE_MONTHS ahead and
   // grows at BOTH ends on edge scroll — backward via maybeLoadOlder (top-edge
@@ -576,9 +575,6 @@ export default function Calendar({
     return /^\d{4}-\d{2}-\d{2}$/.test(label) ? label : null
   }
 
-  const showLegend =
-    predictedSet.size > 0 || fertileAll.size > 0 || safeSet.size > 0 || ovulationSet.size > 0
-
   const saveEdit = () => {
     const ed = editRef.current
     if (!ed) return
@@ -1042,42 +1038,6 @@ export default function Calendar({
           >
             Undo
           </button>
-        </div>
-      )}
-      {!showLegend ? null : (
-        <div
-          data-testid="calendar-legend"
-          className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-rose-50 pt-3 text-xs text-ink-soft"
-        >
-          <span className="flex items-center gap-1.5">
-            <span data-legend="period" className="h-3 w-3 rounded-full" style={{ backgroundColor: calStyle.period }} /> period
-          </span>
-          {predictedSet.size > 0 && (
-            <span className="flex items-center gap-1.5">
-              <span
-                data-legend="predicted"
-                className="h-3 w-3 rounded-full border border-dashed"
-                style={{ borderColor: calStyle.predicted }}
-              />{' '}
-              predicted
-            </span>
-          )}
-          {fertileAll.size > 0 && (
-            <span className="flex items-center gap-1.5">
-              <span data-legend="fertile" className="h-3 w-3 rounded-full" style={{ backgroundColor: calStyle.fertile }} /> fertile
-            </span>
-          )}
-          {ovulationSet.size > 0 && (
-            <span className="flex items-center gap-1.5">
-              <OvulationMarker dataLegend="ovulation" style={{ color: calStyle.ovulation }} />
-              ovulation
-            </span>
-          )}
-          {safeSet.size > 0 && (
-            <span className="flex items-center gap-1.5">
-              <span data-legend="safe" className="h-3 w-3 rounded-full" style={{ backgroundColor: calStyle.safe }} /> safe
-            </span>
-          )}
         </div>
       )}
     </div>
