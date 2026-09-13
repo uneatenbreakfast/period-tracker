@@ -44,6 +44,14 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain("borderRadius: '50%'")
   })
 
+  it('uses extra-bold font for calendar weekday labels', () => {
+    expect(source).toContain('text-center text-[11px] font-extrabold uppercase tracking-wider text-ink-soft')
+  })
+
+  it('adds a light shadow to the calendar weekday row', () => {
+    expect(source).toContain('className="mb-1 bg-white px-4 pb-1.5 pt-3 shadow-sm"')
+  })
+
   it('removes calendar-only gap below view nav', () => {
     expect(appSource).toContain("tab === 'calendar' ? 'mb-0' : 'mb-5'")
   })
