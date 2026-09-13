@@ -371,6 +371,7 @@ export default function App() {
     // the empty left/right margins of the centered max-w-md column.
     <div
       className={tab === 'calendar' ? 'flex h-dvh flex-col' : 'min-h-dvh'}
+      onContextMenu={(event) => event.preventDefault()}
       {...swipeProps}
     >
       <div

@@ -1,5 +1,13 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { formatDayShort, formatRange, ordinal } from '../ui'
+
+const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8')
+
+it('prevents the browser context menu across the app', () => {
+  expect(appSource).toMatch(/onContextMenu=\{\(event\) => event\.preventDefault\(\)\}/)
+})
 
 describe('formatDayShort', () => {
   it('day + abbreviated month', () => {
