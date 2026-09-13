@@ -52,8 +52,8 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain('className="mb-1 bg-white px-4 pb-1.5 pt-3 shadow-[0_3px_8px_-4px_rgba(0,0,0,0.28)]"')
   })
 
-  it('uses extra-bold font for calendar month labels', () => {
-    expect(source).toContain("text-[9px] font-extrabold uppercase leading-none tracking-wide opacity-80")
+  it('uses extra-bold dark-grey font for calendar month labels', () => {
+    expect(source).toContain("text-[9px] font-extrabold uppercase leading-none tracking-wide text-gray-700")
   })
 
   it('removes calendar-only gap below view nav', () => {
