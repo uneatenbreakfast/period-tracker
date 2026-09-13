@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const source = fs.readFileSync(path.resolve(__dirname, '../../components/Calendar.tsx'), 'utf8')
+const appSource = fs.readFileSync(path.resolve(__dirname, '../../App.tsx'), 'utf8')
 
 describe('calendar ovulation marker', () => {
   it('renders ovulation icon on ovulation day even when day has fertile shape', () => {
@@ -41,5 +42,9 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain('borderRadius: `${seg.tl ? TINT_RADIUS_PX')
     expect(source).toContain('tintCutsByRow')
     expect(source).toContain("borderRadius: '50%'")
+  })
+
+  it('removes calendar-only gap below view nav', () => {
+    expect(appSource).toContain("tab === 'calendar' ? 'mb-0' : 'mb-5'")
   })
 })

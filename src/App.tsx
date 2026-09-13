@@ -401,7 +401,7 @@ export default function App() {
 
       <nav
         ref={navRef}
-        className="relative mb-5 flex gap-0.5 border-b border-rose-100 sm:gap-8"
+        className={`relative flex gap-0.5 border-b border-rose-100 sm:gap-8 ${tab === 'calendar' ? 'mb-0' : 'mb-5'}`}
         aria-label="Views"
       >
         {(['calendar', 'health', 'trends', 'settings'] as const).map((t) => (
