@@ -137,7 +137,7 @@ const setColor = async (key, hex) => {
   const DEFAULTS = {
     period: '#f2318c',
     predicted: '#e89db9',
-    fertile: '#e5e7eb',
+    fertile: '#99d6f2',
     ovulation: '#9ca3af',
     safe: '#e3eddd',
     monthTint: '#dfe3e8',

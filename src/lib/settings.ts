@@ -4,7 +4,7 @@ import type { CalendarStyle, Settings } from '../types'
 export const DEFAULT_CALENDAR_STYLE: CalendarStyle = {
   period: '#f2318c', // Fitbit period pink (calendar + trends bars)
   predicted: '#e89db9', // rose-300 (dashed outline)
-  fertile: '#e5e7eb', // gray-200
+  fertile: '#99d6f2', // light blue (calendar fertile/ovulation-day background)
   ovulation: '#9ca3af', // gray-400
   safe: '#e3eddd', // sage-100
   monthTint: '#dfe3e8', // light gray: visible wash on cream bg (≠ fertile #e5e7eb)
