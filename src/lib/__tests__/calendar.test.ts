@@ -7,14 +7,10 @@ const rangeStyleSource = fs.readFileSync(path.resolve(__dirname, '../rangeStyle.
 const appSource = fs.readFileSync(path.resolve(__dirname, '../../App.tsx'), 'utf8')
 
 describe('calendar ovulation marker', () => {
-  it('renders ovulation icon on ovulation day even when day has fertile shape', () => {
-    expect(source).toContain('testId="calendar-ovulation-icon"')
-    expect(source).not.toContain('{isOvulation && !shape && (')
-    expect(source).toContain("aria-label={testId ? 'Ovulation day' : undefined}")
-    expect(source).toContain('function OvulationMarker')
-    expect(source).toContain('className={`flex h-1.5 w-1.5 items-center justify-center rounded-full bg-white ${className}`}')
-    expect(source).toContain('className="pointer-events-none absolute right-0.5 top-0.5 z-20"')
-    expect(source).not.toContain('right-1 top-1')
+  it('does not render a separate ovulation marker dot', () => {
+    expect(source).not.toContain('calendar-ovulation-icon')
+    expect(source).not.toContain('function OvulationMarker')
+    expect(source).not.toContain('right-0.5 top-0.5 z-20')
   })
 
   it('renders ovulation days as filled darker-blue circles', () => {

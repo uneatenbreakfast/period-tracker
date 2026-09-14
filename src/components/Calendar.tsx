@@ -83,20 +83,6 @@ function NoteIcon(props: React.SVGProps<SVGSVGElement>) {
   )
 }
 
-/** One ovulation marker recipe shared by calendar cells. */
-function OvulationMarker({ className = '', style, testId }: { className?: string; style: React.CSSProperties; testId?: string }) {
-  return (
-    <span
-      data-testid={testId}
-      aria-label={testId ? 'Ovulation day' : undefined}
-      className={`flex h-1.5 w-1.5 items-center justify-center rounded-full bg-white ${className}`}
-      style={{ boxShadow: `0 0 0 2px ${style.color}` }}
-    >
-      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: style.color }} />
-    </span>
-  )
-}
-
 export default function Calendar({
   snap,
   selectedDate,
@@ -980,13 +966,7 @@ export default function Calendar({
                         />
                       ) : null}
                       {editHandle === 'end' ? grip : null}
-                      {isOvulation && (
-                        <OvulationMarker
-                          testId="calendar-ovulation-icon"
-                          className="pointer-events-none absolute right-0.5 top-0.5 z-20"
-                          style={{ color: calStyle.ovulation }}
-                        />
-                      )}
+
                       {isToday && !isSelected ? (
                         <span
                           aria-hidden
