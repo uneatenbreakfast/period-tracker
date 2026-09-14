@@ -1034,13 +1034,17 @@ export default function Calendar({
       </div>
       <div
         data-testid="calendar-cycle-day"
-        className="mt-3 px-4 pb-3 text-center text-sm font-bold text-ink-soft"
+        className="mt-3 flex items-center justify-center gap-2 px-4 pb-3 text-center text-sm font-bold text-ink-soft"
       >
-        {cycleDay
-          ? cycleDay.total === null
-            ? `Day ${cycleDay.day}`
-            : `Day ${cycleDay.day} of ${cycleDay.total}`
-          : 'No cycle yet'}
+        <span data-testid="calendar-cycle-date">{fmtDay(today)}</span>
+        <span aria-hidden="true">·</span>
+        <span>
+          {cycleDay
+            ? cycleDay.total === null
+              ? `Day ${cycleDay.day}`
+              : `Day ${cycleDay.day} of ${cycleDay.total}`
+            : 'No cycle yet'}
+        </span>
       </div>
       {undoState && (
         <div className="animate-slide-up absolute bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full bg-ink px-4 py-2 shadow-lg">
