@@ -73,7 +73,7 @@ describe('calendar ovulation marker', () => {
   })
 
   it('uses extra-bold dark-grey font for calendar month labels', () => {
-    expect(source).toContain("text-[9px] font-extrabold uppercase leading-none tracking-wide text-gray-700")
+    expect(source).toContain("text-[9px] font-extrabold uppercase leading-none tracking-wide text-gray-800")
   })
 
   it('keeps pink dotted borders for predicted calendar days without black borders', () => {
