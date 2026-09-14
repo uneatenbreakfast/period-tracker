@@ -38,7 +38,7 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain('const displayedDate = selectedDate ?? today')
     expect(source).toContain('cycleDayLabel(snap.entries, displayedDate, snap.settings)')
     expect(source).toContain('{fmtDay(displayedDate)}')
-    expect(source).toContain('className="mt-3 flex items-center justify-center gap-2 px-4 text-center text-sm font-bold text-ink-soft"')
+    expect(source).toContain('className="mt-3 flex items-center justify-center gap-2 border-t border-rose-100 px-4 pt-3 text-center text-sm font-bold text-ink-soft"')
     expect(source).toContain("? `Day ${cycleDay.day}`")
     expect(source).toContain("`Day ${cycleDay.day} of ${cycleDay.total}`")
   })

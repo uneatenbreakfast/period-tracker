@@ -1041,7 +1041,7 @@ export default function Calendar({
       </div>
       <div
         data-testid="calendar-cycle-day"
-        className="mt-3 flex items-center justify-center gap-2 px-4 text-center text-sm font-bold text-ink-soft"
+        className="mt-3 flex items-center justify-center gap-2 border-t border-rose-100 px-4 pt-3 text-center text-sm font-bold text-ink-soft"
       >
         <span data-testid="calendar-cycle-date">{fmtDay(displayedDate)}</span>
         <span aria-hidden="true">·</span>
