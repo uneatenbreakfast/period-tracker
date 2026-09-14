@@ -147,16 +147,14 @@ describe('sanitizeCalendarStyle', () => {
     expect(DEFAULT_CALENDAR_STYLE.fertile).toBe('#99d6f2')
   })
 
-  it('monthTint default is a visible gray, distinct from fertile', () => {
-    // The shipped default must read as a tint against the cream page (#fff7f4),
-    // and must NOT equal the fertile fill (#e5e7eb) — an identical tint would
-    // swallow the fertile window on odd (tinted) months.
-    expect(DEFAULT_CALENDAR_STYLE.monthTint).toBe('#eef0f2')
+  it('monthTint uses a slightly darker ovulation blue', () => {
+    expect(DEFAULT_CALENDAR_STYLE.monthTint).toBe('#8ac9e6')
     expect(DEFAULT_CALENDAR_STYLE.monthTint).not.toBe(DEFAULT_CALENDAR_STYLE.fertile)
-    // Legacy blobs without the field inherit the new default, not the old gray.
-    expect(sanitizeCalendarStyle({}).monthTint).toBe('#eef0f2')
-    // Blobs that already stored the old invisible gray default are migrated too.
-    expect(sanitizeCalendarStyle({ monthTint: '#dfe3e8' }).monthTint).toBe('#eef0f2')
-    expect(sanitizeCalendarStyle({ monthTint: '#DFE3E8' }).monthTint).toBe('#eef0f2')
+    // Legacy blobs without the field inherit the new blue default.
+    expect(sanitizeCalendarStyle({}).monthTint).toBe('#8ac9e6')
+    // Blobs that stored old gray defaults migrate to the new blue.
+    expect(sanitizeCalendarStyle({ monthTint: '#eef0f2' }).monthTint).toBe('#8ac9e6')
+    expect(sanitizeCalendarStyle({ monthTint: '#dfe3e8' }).monthTint).toBe('#8ac9e6')
+    expect(sanitizeCalendarStyle({ monthTint: '#DFE3E8' }).monthTint).toBe('#8ac9e6')
   })
 })
