@@ -94,7 +94,15 @@ export function cellHighlightClass(
       : shape === 'end'
         ? `${inset} right-0 w-full rounded-r-full rounded-l-none`
         : `${inset} left-0 right-0 rounded-none`
-  return geometry
+  if (shapeOrigin !== 'predicted') return geometry
+  const border = shape === 'single'
+    ? 'border'
+    : shape === 'start'
+      ? 'border-y border-l'
+      : shape === 'end'
+        ? 'border-y border-r'
+        : 'border-y'
+  return `${geometry} ${border} border-dashed`
 }
 
 /** Inline cap geometry prevents range caps being lost to utility overrides. */

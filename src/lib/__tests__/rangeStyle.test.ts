@@ -153,12 +153,12 @@ describe('cellHighlightClass', () => {
     expect(cellHighlightClass('end', 'safe')).toBe('absolute top-[10px] bottom-[10px] right-0 w-full rounded-r-full rounded-l-none')
   })
 
-  it('keeps predicted ranges inset without dotted borders', () => {
+  it('keeps predicted ranges inset with pink dotted border sides', () => {
     expect(cellHighlightClass('single', 'predicted')).toContain('inset-y-[8px]')
-    expect(cellHighlightClass('single', 'predicted')).not.toContain('border')
-    expect(cellHighlightClass('start', 'predicted')).not.toContain('border')
-    expect(cellHighlightClass('middle', 'predicted')).not.toContain('border')
-    expect(cellHighlightClass('end', 'predicted')).not.toContain('border')
+    expect(cellHighlightClass('single', 'predicted')).toContain('border border-dashed')
+    expect(cellHighlightClass('start', 'predicted')).toContain('border-y border-l')
+    expect(cellHighlightClass('middle', 'predicted')).toContain('border-y')
+    expect(cellHighlightClass('end', 'predicted')).toContain('border-y border-r')
   })
 })
 
@@ -211,12 +211,12 @@ describe('cellFillClass', () => {
     expect(cellFillClass(null, false, false, true, true)).toBe('font-semibold')
   })
 
-  it('predicted days: no border classes', () => {
+  it('predicted days: dotted border geometry only, no black color classes', () => {
     expect(cellFillClass(null, false, true, false, true)).toBe('')
     expect(cellFillClass(null, false, true, false, false)).toBe('')
   })
 
-  it('predicted shaped strip: no outline or fill', () => {
+  it('predicted shaped strip: no duplicate button outline or fill', () => {
     // Shaped predicted cells must NOT carry a background fill.
     for (const shape of ['start', 'middle', 'end', 'single'] as const) {
       const cls = cellFillClass(shape, false, true, false, true, 'predicted')

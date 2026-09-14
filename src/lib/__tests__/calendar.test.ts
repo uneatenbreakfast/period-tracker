@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const source = fs.readFileSync(path.resolve(__dirname, '../../components/Calendar.tsx'), 'utf8')
+const rangeStyleSource = fs.readFileSync(path.resolve(__dirname, '../rangeStyle.ts'), 'utf8')
 const appSource = fs.readFileSync(path.resolve(__dirname, '../../App.tsx'), 'utf8')
 
 describe('calendar ovulation marker', () => {
@@ -62,8 +63,10 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain("text-[9px] font-extrabold uppercase leading-none tracking-wide text-gray-700")
   })
 
-  it('does not render dotted borders around predicted calendar days', () => {
-    expect(source).not.toContain('border-dashed')
+  it('keeps pink dotted borders for predicted calendar days without black borders', () => {
+    expect(rangeStyleSource).toContain('border-dashed')
+    expect(source).toContain('borderColor: calStyle.predicted')
+    expect(source).not.toContain('predictedStripBorder')
   })
 
   it('removes calendar-only gap below view nav', () => {
