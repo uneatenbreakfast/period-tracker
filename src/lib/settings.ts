@@ -7,7 +7,7 @@ export const DEFAULT_CALENDAR_STYLE: CalendarStyle = {
   fertile: '#99d6f2', // light blue (calendar fertile/ovulation-day background)
   ovulation: '#9ca3af', // gray-400
   safe: '#e3eddd', // sage-100
-  monthTint: '#dfe3e8', // light gray wash behind alternating months
+  monthTint: '#eff0f2', // light gray wash behind alternating months
   trendFertile: '#99d6f2', // Fitbit fertile-window blue (trends bars)
   trendOvulation: '#4bb5e5', // marker circle on cycle bars (reference blue)
   ringFollicular: '#e5e7eb', // gray-200

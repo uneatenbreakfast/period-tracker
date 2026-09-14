@@ -140,7 +140,7 @@ const setColor = async (key, hex) => {
     fertile: '#99d6f2',
     ovulation: '#9ca3af',
     safe: '#e3eddd',
-    monthTint: '#dfe3e8',
+    monthTint: '#eff0f2',
     trendFertile: '#99d6f2',
     trendOvulation: '#4bb5e5',
     ringFollicular: '#e5e7eb',
