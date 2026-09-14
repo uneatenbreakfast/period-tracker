@@ -2,13 +2,12 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { FlowLevel, Snapshot } from './types'
 import Calendar from './components/Calendar'
 import DaySheet from './components/DaySheet'
-import DaySummary from './components/DaySummary'
 import HistoryCard from './components/HistoryCard'
 import MenstrualHealthCard from './components/MenstrualHealthCard'
 import SettingsCard from './components/SettingsCard'
 import TrendsCard from './components/TrendsCard'
 import { todayISO } from './lib/dates'
-import { cycleDayLabel, predictNext } from './lib/cycle'
+import { predictNext } from './lib/cycle'
 import { DEFAULT_FLOW } from './lib/symptoms'
 import {
   FOLLOW_MAX_PX,
@@ -472,28 +471,21 @@ export default function App() {
             snap={snap}
             selectedDate={selectedDate}
             onSelect={(d) => {
-              // Tap opens the inline day summary beneath the calendar; clear
-              // any open form so summary and form never stack.
+              // Selecting a day updates calendar summary; close any open form.
               setFormDate(null)
               setSelectedDate(d)
             }}
             onRangeComplete={commitRange}
             onRangeDelete={deleteRange}
+            onOpenForm={() => {
+              if (selectedDate) setFormDate(selectedDate)
+            }}
             maxPeriodDays={snap.settings.periodLength}
             undoState={undoState}
             onUndo={performUndo}
             onDismissUndo={dismissUndo}
           />
-          {selectedDate && (
-            <DaySummary
-              date={selectedDate}
-              label={cycleDayLabel(snap.entries, selectedDate, snap.settings)}
-              onOpenForm={() => {
-                setFormDate(selectedDate)
-              }}
-              onClose={() => setSelectedDate(null)}
-            />
-          )}
+
         </main>
       )}
 

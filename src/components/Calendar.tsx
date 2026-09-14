@@ -56,6 +56,8 @@ interface CalendarProps {
   onUndo?: () => void
   /** Dismiss the toast (manual or auto-timer). */
   onDismissUndo?: () => void
+  /** Open notes & mood form for currently selected day. */
+  onOpenForm?: () => void
 }
 
 const fmtDay = (iso: string) => {
@@ -105,6 +107,7 @@ export default function Calendar({
   undoState,
   onUndo,
   onDismissUndo,
+  onOpenForm,
 }: CalendarProps) {
   const today = todayISO()
   const currentMonthKey = today.slice(0, 7)
@@ -956,7 +959,7 @@ export default function Calendar({
                       {editHandle === 'start' ? grip : null}
                       <span className="relative z-10 flex flex-col items-center justify-center gap-0.5">
                         {isMonthStart && (
-                          <span className={`text-[9px] font-extrabold uppercase leading-none tracking-wide opacity-80 ${edit ? 'border-l-2 border-rose-400 pl-0.5' : ''}`}>
+                          <span className={`text-[9px] font-extrabold uppercase leading-none tracking-wide text-gray-700 ${edit ? 'border-l-2 border-rose-400 pl-0.5' : ''}`}>
                             {MONTH_NAMES[Number(cell.iso.slice(5, 7)) - 1].slice(0, 3)}
                           </span>
                         )}
@@ -1038,7 +1041,7 @@ export default function Calendar({
       </div>
       <div
         data-testid="calendar-cycle-day"
-        className="mt-3 flex items-center justify-center gap-2 px-4 pb-3 text-center text-sm font-bold text-ink-soft"
+        className="mt-3 flex items-center justify-center gap-2 px-4 text-center text-sm font-bold text-ink-soft"
       >
         <span data-testid="calendar-cycle-date">{fmtDay(displayedDate)}</span>
         <span aria-hidden="true">·</span>
@@ -1050,6 +1053,15 @@ export default function Calendar({
             : 'No cycle yet'}
         </span>
       </div>
+      {onOpenForm && (
+        <button
+          type="button"
+          onClick={onOpenForm}
+          className="mx-4 mt-2 mb-3 w-[calc(100%-2rem)] rounded-full bg-rose-400 px-5 py-3 text-sm font-bold text-white shadow-[0_3px_10px_rgba(217,111,147,0.4)] transition-colors hover:bg-rose-500"
+        >
+          Open notes &amp; mood
+        </button>
+      )}
       {undoState && (
         <div className="animate-slide-up absolute bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full bg-ink px-4 py-2 shadow-lg">
           <span className="text-sm font-bold text-white">{undoState.message}</span>

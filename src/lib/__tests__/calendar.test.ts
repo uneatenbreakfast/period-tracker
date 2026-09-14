@@ -37,7 +37,7 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain('const displayedDate = selectedDate ?? today')
     expect(source).toContain('cycleDayLabel(snap.entries, displayedDate, snap.settings)')
     expect(source).toContain('{fmtDay(displayedDate)}')
-    expect(source).toContain('className="mt-3 flex items-center justify-center gap-2 px-4 pb-3 text-center text-sm font-bold text-ink-soft"')
+    expect(source).toContain('className="mt-3 flex items-center justify-center gap-2 px-4 text-center text-sm font-bold text-ink-soft"')
     expect(source).toContain("? `Day ${cycleDay.day}`")
     expect(source).toContain("`Day ${cycleDay.day} of ${cycleDay.total}`")
   })
@@ -58,25 +58,23 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain('className="mb-1 bg-white px-4 pb-1.5 pt-3 shadow-[0_3px_8px_-4px_rgba(0,0,0,0.28)]"')
   })
 
-  it('uses extra-bold font for calendar month labels', () => {
-    expect(source).toContain("text-[9px] font-extrabold uppercase leading-none tracking-wide opacity-80")
+  it('uses extra-bold dark-grey font for calendar month labels', () => {
+    expect(source).toContain("text-[9px] font-extrabold uppercase leading-none tracking-wide text-gray-700")
   })
 
   it('removes calendar-only gap below view nav', () => {
     expect(appSource).toContain("tab === 'calendar' ? 'mb-0' : 'mb-5'")
   })
 
-  it('shows tapped day summary inline under the calendar, form stays a modal', () => {
-    // First stage (day label + "Open notes & mood" button) renders inline
-    // beneath the calendar's cycle-day text, not in a modal.
-    expect(appSource).toContain("import DaySummary from './components/DaySummary'")
-    expect(appSource).toContain('<DaySummary')
+  it('places notes & mood button beneath calendar date summary', () => {
+    expect(source).toContain('onOpenForm?: () => void')
+    expect(source).toContain('{onOpenForm && (')
+    expect(source).toContain('Open notes &amp; mood')
+    expect(source).toContain('data-testid="calendar-cycle-date"')
+    expect(source.indexOf('data-testid="calendar-cycle-date"')).toBeLessThan(source.indexOf('Open notes &amp; mood'))
+    expect(appSource).not.toContain("import DaySummary from './components/DaySummary'")
     expect(appSource).toContain('onOpenForm={() => {')
-    // Tapping a day only sets the inline summary date.
-    expect(appSource).toContain('setSelectedDate(d)')
-    // The DaySheet form is NOT inline — it stays a modal opened by the button.
-    expect(appSource).not.toContain('<DaySheet\n              inline')
-    expect(appSource).not.toContain('inline\n              date=')
+    expect(appSource).toContain('setFormDate(selectedDate)')
     expect(appSource).toContain('formDate && (')
     expect(appSource).toContain('<DaySheet')
   })
