@@ -12,9 +12,16 @@ import {
   runShape,
   SELECTION_RING_PLAIN,
   selectionRingColor,
+  TINT_RADIUS_PX,
 } from '../rangeStyle'
 import { DEFAULT_CALENDAR_STYLE } from '../settings'
 import { darken, desaturate } from '../color'
+
+describe('month tint corner scale', () => {
+  it('uses compact white corner cutouts', () => {
+    expect(TINT_RADIUS_PX).toBe(10)
+  })
+})
 
 describe('isTintMonth', () => {
   it('tints even months — August (the reported break) included', () => {

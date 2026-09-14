@@ -270,11 +270,11 @@ export interface MonthTintSeg {
 }
 
 /**
- * Corner radius of rounded month-tint corners, px. ~0.35 × a typical day cell
- * (~48 px) — the same proportion the SVG blob used, kept fixed so the tint
- * needs no DOM measurement at all.
+ * Corner radius of rounded month-tint corners, px. ~0.2 × a typical day cell
+ * (~48 px) — kept compact so white cutouts do not dominate gray month tint.
+ * The radius stays fixed so tint needs no DOM measurement at all.
  */
-export const TINT_RADIUS_PX = 16
+export const TINT_RADIUS_PX = 10
 
 /**
  * Concave "scoop" cut for the month tint at a wrap corner — the untinted cell

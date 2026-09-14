@@ -25,7 +25,7 @@ describe('calendar ovulation marker', () => {
 
   it('derives ovulation circle from fertile background with extra saturation', () => {
     expect(source).toContain("const ovulationRingColor = isOvulation ? saturate(calStyle.fertile, 0.25) : null")
-    expect(source).toContain("import { saturate, darken } from '../lib/color'")
+    expect(source).toContain("import { saturate, darken, desaturate } from '../lib/color'")
   })
 
   it('renders today as the same selection circle used by selected days', () => {
