@@ -274,7 +274,7 @@ export interface MonthTintSeg {
  * (~48 px) — kept compact so white cutouts do not dominate gray month tint.
  * The radius stays fixed so tint needs no DOM measurement at all.
  */
-export const TINT_RADIUS_PX = 10
+export const TINT_RADIUS_PX = 8
 
 /**
  * Concave "scoop" cut for the month tint at a wrap corner — the untinted cell

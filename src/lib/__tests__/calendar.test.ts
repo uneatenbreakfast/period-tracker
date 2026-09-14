@@ -61,6 +61,7 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain('borderRadius: `${seg.tl ? TINT_RADIUS_PX')
     expect(source).toContain('tintCutsByRow')
     expect(source).toContain("borderRadius: '50%'")
+    expect(rangeStyleSource).toContain('export const TINT_RADIUS_PX = 8')
   })
 
   it('uses extra-bold font for calendar weekday labels', () => {
