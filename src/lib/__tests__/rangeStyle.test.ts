@@ -153,12 +153,12 @@ describe('cellHighlightClass', () => {
     expect(cellHighlightClass('end', 'safe')).toBe('absolute top-[10px] bottom-[10px] right-0 w-full rounded-r-full rounded-l-none')
   })
 
-  it('keeps predicted ranges inset with matching dashed border sides', () => {
+  it('keeps predicted ranges inset without dotted borders', () => {
     expect(cellHighlightClass('single', 'predicted')).toContain('inset-y-[8px]')
-    expect(cellHighlightClass('single', 'predicted')).toContain('border border-dashed')
-    expect(cellHighlightClass('start', 'predicted')).toContain('border-y border-l')
-    expect(cellHighlightClass('middle', 'predicted')).toContain('border-y')
-    expect(cellHighlightClass('end', 'predicted')).toContain('border-y border-r')
+    expect(cellHighlightClass('single', 'predicted')).not.toContain('border')
+    expect(cellHighlightClass('start', 'predicted')).not.toContain('border')
+    expect(cellHighlightClass('middle', 'predicted')).not.toContain('border')
+    expect(cellHighlightClass('end', 'predicted')).not.toContain('border')
   })
 })
 
@@ -211,27 +211,21 @@ describe('cellFillClass', () => {
     expect(cellFillClass(null, false, false, true, true)).toBe('font-semibold')
   })
 
-  it('predicted days: dashed border geometry only, no color classes', () => {
-    expect(cellFillClass(null, false, true, false, true)).toBe('border border-dashed')
-    expect(cellFillClass(null, false, true, false, false)).toBe('border border-dashed')
+  it('predicted days: no border classes', () => {
+    expect(cellFillClass(null, false, true, false, true)).toBe('')
+    expect(cellFillClass(null, false, true, false, false)).toBe('')
   })
 
-  it('predicted shaped strip: dashed outline only, NO fill (matches legend swatch)', () => {
-    // Shaped predicted cells must NOT carry a bg fill — a solid block read as
-    // a solid pink strip against month tints, contradicting the legend's empty
-    // dashed circle. Outline-only: dashes let the month background show through.
+  it('predicted shaped strip: no outline or fill', () => {
+    // Shaped predicted cells must NOT carry a background fill.
     for (const shape of ['start', 'middle', 'end', 'single'] as const) {
       const cls = cellFillClass(shape, false, true, false, true, 'predicted')
-      expect(cls).toContain('border-dashed')
+      expect(cls).not.toContain('border')
       expect(cls).not.toContain('bg-')
       expect(cls).not.toContain('rose')
       expect(cls).not.toContain('text-white')
     }
-    // Shape-aware border sides still apply
-    expect(cellFillClass('start', false, true, false, true, 'predicted')).toContain('border-l')
-    expect(cellFillClass('end', false, true, false, true, 'predicted')).toContain('border-r')
-    expect(cellFillClass('middle', false, true, false, true, 'predicted')).not.toContain('border-l')
-    expect(cellFillClass('single', false, true, false, true, 'predicted')).toContain('border m-[10px] border-dashed')
+
   })
 
   it('unshaped, non-fertile, non-predicted, non-safe cells are transparent', () => {

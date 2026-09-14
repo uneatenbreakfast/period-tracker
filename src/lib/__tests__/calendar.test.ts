@@ -62,6 +62,10 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain("text-[9px] font-extrabold uppercase leading-none tracking-wide text-gray-700")
   })
 
+  it('does not render dotted borders around predicted calendar days', () => {
+    expect(source).not.toContain('border-dashed')
+  })
+
   it('removes calendar-only gap below view nav', () => {
     expect(appSource).toContain("tab === 'calendar' ? 'mb-0' : 'mb-5'")
   })

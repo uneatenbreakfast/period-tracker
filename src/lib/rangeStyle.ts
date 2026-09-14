@@ -94,15 +94,7 @@ export function cellHighlightClass(
       : shape === 'end'
         ? `${inset} right-0 w-full rounded-r-full rounded-l-none`
         : `${inset} left-0 right-0 rounded-none`
-  if (shapeOrigin !== 'predicted') return geometry
-  const border = shape === 'single'
-    ? 'border'
-    : shape === 'start'
-      ? 'border-y border-l'
-      : shape === 'end'
-        ? 'border-y border-r'
-        : 'border-y'
-  return `${geometry} ${border} border-dashed`
+  return geometry
 }
 
 /** Inline cap geometry prevents range caps being lost to utility overrides. */
@@ -131,19 +123,12 @@ export function cellLayoutClass(shape: DayShape | null): string {
  * lives in `cellFillStyle` (user-pickable, BLOOM-0022). The dashed outline
  * wraps the whole run, not each cell — middle cells skip left/right borders.
  */
-function predictedStripBorder(shape: DayShape): string {
-  const base = 'm-[10px] border-dashed'
-  if (shape === 'single') return `border ${base}`
-  if (shape === 'start') return `border-y border-l ${base}`
-  if (shape === 'end') return `border-y border-r ${base}`
-  return `border-y ${base}` // middle
-}
 
 /**
  * Fill/text classes for a day cell. COLOR utilities live in `cellFillStyle`
- * (they are user-pickable inline styles); this helper only carries geometric
- * classes: border side/width for the predicted strip, and font weights/tone.
- * Month backgrounds are rendered as unified SVG shapes behind the grid, so
+ * (they are user-pickable inline styles); this helper carries font weights and
+ * tone while range geometry stays in `cellHighlightClass`.
+ * Month backgrounds are rendered as unified shapes behind the grid, so
  * unshaped cells are transparent.
  *
  * @param shapeOrigin — which range type produced the shape, so the fill
@@ -160,13 +145,13 @@ export function cellFillClass(
   if (shape) {
     if (shapeOrigin === 'fertile') return 'font-semibold'
     if (shapeOrigin === 'safe') return 'font-semibold'
-    if (shapeOrigin === 'predicted') return `${predictedStripBorder(shape)} font-semibold`
+    if (shapeOrigin === 'predicted') return 'font-semibold'
     // Period shape (or drag preview) — white text on the color fill.
     return monthTint ? 'font-bold text-white' : 'font-bold text-white'
   }
   if (fertile) return 'font-semibold'
   if (safe) return 'font-semibold'
-  if (predicted) return 'border border-dashed'
+  if (predicted) return ''
   return ''
 }
 
