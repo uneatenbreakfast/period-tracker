@@ -89,7 +89,7 @@ function OvulationMarker({ className = '', style, testId }: { className?: string
     <span
       data-testid={testId}
       aria-label={testId ? 'Ovulation day' : undefined}
-      className={`flex h-2.5 w-2.5 items-center justify-center rounded-full bg-white ${className}`}
+      className={`flex h-2 w-2 items-center justify-center rounded-full bg-white ${className}`}
       style={{ boxShadow: `0 0 0 2px ${style.color}` }}
     >
       <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: style.color }} />
