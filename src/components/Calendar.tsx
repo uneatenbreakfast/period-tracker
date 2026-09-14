@@ -818,6 +818,7 @@ export default function Calendar({
                   const selRingColor = isSelected || isToday
                     ? selectionRingColor(shape, shapeOrigin, calStyle)
                     : null
+                  const ovulationRingColor = isOvulation ? darken(calStyle.fertile, 0.42) : null
                   if (!cell.inMonth) cls += ' hover:bg-rose-50'
 
                   const grip = <span aria-hidden className="relative z-20 h-4 w-1 rounded-full bg-white/80" />
@@ -949,11 +950,12 @@ export default function Calendar({
                           className={`pointer-events-none ${cellHighlightClass(shape, shapeOrigin)}`}
                         />
                       ) : null}
-                      {isSelected && selRingColor ? (
+                      {(ovulationRingColor || (isSelected && selRingColor)) ? (
                         <span
+                          data-testid={ovulationRingColor ? 'calendar-ovulation-ring' : undefined}
                           aria-hidden
                           className="pointer-events-none absolute inset-0 z-[2] m-auto h-8 w-8 rounded-full border-2"
-                          style={{ borderColor: selRingColor }}
+                          style={{ borderColor: ovulationRingColor ?? selRingColor! }}
                         />
                       ) : null}
                       {editHandle === 'start' ? grip : null}
