@@ -578,9 +578,10 @@ export default function Calendar({
     return /^\d{4}-\d{2}-\d{2}$/.test(label) ? label : null
   }
 
+  const displayedDate = selectedDate ?? today
   const cycleDay = useMemo(
-    () => cycleDayLabel(snap.entries, today, snap.settings),
-    [snap.entries, snap.settings, today],
+    () => cycleDayLabel(snap.entries, displayedDate, snap.settings),
+    [snap.entries, snap.settings, displayedDate],
   )
   const saveEdit = () => {
     const ed = editRef.current
@@ -1039,7 +1040,7 @@ export default function Calendar({
         data-testid="calendar-cycle-day"
         className="mt-3 flex items-center justify-center gap-2 px-4 pb-3 text-center text-sm font-bold text-ink-soft"
       >
-        <span data-testid="calendar-cycle-date">{fmtDay(today)}</span>
+        <span data-testid="calendar-cycle-date">{fmtDay(displayedDate)}</span>
         <span aria-hidden="true">·</span>
         <span>
           {cycleDay
