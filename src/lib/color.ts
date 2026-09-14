@@ -55,6 +55,12 @@ export function saturate(hex: string, amount: number): string {
   return hsvToHex({ ...hsv, s: Math.min(1, hsv.s + amount) })
 }
 
+/** Reduce saturation while preserving hue and brightness. */
+export function desaturate(hex: string, amount: number): string {
+  const hsv = hexToHsv(hex)
+  return hsvToHex({ ...hsv, s: Math.max(0, hsv.s - amount) })
+}
+
 /**
  * Contrasting ring shade for a marker sitting ON a colored fill — white on
  * dark fills, a darkened shade of the fill on light fills. Keeps a selection

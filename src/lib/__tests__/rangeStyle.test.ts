@@ -14,7 +14,7 @@ import {
   selectionRingColor,
 } from '../rangeStyle'
 import { DEFAULT_CALENDAR_STYLE } from '../settings'
-import { darken } from '../color'
+import { darken, desaturate } from '../color'
 
 describe('isTintMonth', () => {
   it('tints even months — August (the reported break) included', () => {
@@ -274,15 +274,22 @@ describe('cellFillStyle', () => {
     })
   })
 
-  it('predicted: dashed border + text in the predicted color, no fill', () => {
+  it('predicted: period-colored background with lower saturation + dashed border', () => {
     expect(cellFillStyle(null, false, true, false, true, style)).toEqual({
+      backgroundColor: '#f286b9',
       borderColor: '#e89db9',
       color: '#e89db9',
     })
     expect(cellFillStyle('middle', false, true, false, true, style, 'predicted')).toEqual({
+      backgroundColor: '#f286b9',
       borderColor: '#e89db9',
       color: '#e89db9',
     })
+  })
+
+  it('derives predicted fill from custom period color', () => {
+    const custom = { ...style, period: '#123456' }
+    expect(cellFillStyle(null, false, true, false, false, custom).backgroundColor).toBe(desaturate('#123456', 0.35))
   })
 
   it('custom colors flow through (user-picked)', () => {
@@ -298,6 +305,7 @@ describe('cellFillStyle', () => {
       backgroundColor: '#123456',
     })
     expect(cellFillStyle(null, false, true, false, false, custom)).toEqual({
+      backgroundColor: desaturate('#123456', 0.35),
       borderColor: '#abcdef',
       color: '#abcdef',
     })

@@ -26,7 +26,7 @@ import {
 } from '../lib/rangeDrag'
 import type { RangeDrag } from '../lib/rangeDrag'
 import { TINT_RADIUS_PX, cellFillClass, cellFillStyle, cellHighlightClass, cellHighlightStyle, cellLayoutClass, dragShape, isTintMonth, monthTintCuts, monthTintSegments, runShape, selectionRingColor } from '../lib/rangeStyle'
-import { saturate, darken } from '../lib/color'
+import { saturate, darken, desaturate } from '../lib/color'
 import type { DayShape, MonthTintSeg } from '../lib/rangeStyle'
 import { beginEdit, commitEdit, deleteRange, editAnchorWeek, extendEditRange, moveEnd, moveStart, runBoundsAt } from '../lib/editRange'
 import type { EditRange } from '../lib/editRange'
@@ -944,7 +944,12 @@ export default function Calendar({
                       ) : shape && shapeOrigin === 'predicted' ? (
                         <span
                           aria-hidden
-                          style={{ borderColor: calStyle.predicted, color: calStyle.predicted, ...cellHighlightStyle(shape) }}
+                          style={{
+                            backgroundColor: desaturate(calStyle.period, 0.35),
+                            borderColor: calStyle.predicted,
+                            color: calStyle.predicted,
+                            ...cellHighlightStyle(shape),
+                          }}
                           className={`pointer-events-none ${cellHighlightClass(shape, shapeOrigin)}`}
                         />
                       ) : null}

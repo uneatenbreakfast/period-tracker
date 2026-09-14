@@ -13,7 +13,7 @@
 import { addDays } from './dates'
 import type { MonthCell } from './dates'
 import type { CalendarStyle } from '../types'
-import { contrastRing, darken, lighten } from './color'
+import { contrastRing, darken, desaturate, lighten } from './color'
 
 export type DayShape = 'single' | 'start' | 'middle' | 'end'
 
@@ -187,12 +187,24 @@ export function cellFillStyle(
   if (shape) {
     if (shapeOrigin === 'fertile') return { backgroundColor: style.fertile, color: darken(style.fertile, 0.42) }
     if (shapeOrigin === 'safe') return { backgroundColor: style.safe, color: darken(style.safe, 0.35) }
-    if (shapeOrigin === 'predicted') return { borderColor: style.predicted, color: style.predicted }
+    if (shapeOrigin === 'predicted') {
+      return {
+        backgroundColor: desaturate(style.period, 0.35),
+        borderColor: style.predicted,
+        color: style.predicted,
+      }
+    }
     return _monthTint ? {} : { backgroundColor: style.period }
   }
   if (fertile) return { backgroundColor: style.fertile, color: darken(style.fertile, 0.42) }
   if (safe) return { backgroundColor: style.safe, color: darken(style.safe, 0.35) }
-  if (predicted) return { borderColor: style.predicted, color: style.predicted }
+  if (predicted) {
+    return {
+      backgroundColor: desaturate(style.period, 0.35),
+      borderColor: style.predicted,
+      color: style.predicted,
+    }
+  }
   return {}
 }
 
