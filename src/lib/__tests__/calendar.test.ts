@@ -14,7 +14,7 @@ describe('calendar ovulation marker', () => {
   })
 
   it('renders ovulation days as filled darker-blue circles', () => {
-    expect(source).toContain("className={`pointer-events-none absolute inset-0 z-[2] m-auto h-8 w-8 rounded-full ${ovulationRingColor ? 'text-white' : 'border-2'}`}")
+    expect(source).toContain("className={`pointer-events-none absolute inset-0 z-[2] m-auto h-7 w-7 rounded-full ${ovulationRingColor ? 'text-white' : 'border-2'}`}")
     expect(source).toContain('backgroundColor: ovulationRingColor')
     expect(source).not.toContain('style={{ borderColor: ovulationRingColor ?? selRingColor! }}')
   })
