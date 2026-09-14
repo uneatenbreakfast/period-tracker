@@ -7,6 +7,7 @@ import {
   loadNewerMonths,
   loadOlderMonths,
   MONTH_NAMES,
+  fromISODate,
   todayISO,
   WEEKDAY_LABELS,
   SUNDAY_FIRST_WEEKDAY_LABELS,
@@ -58,8 +59,10 @@ interface CalendarProps {
 }
 
 const fmtDay = (iso: string) => {
+  const date = fromISODate(iso)
   const [, m, d] = iso.split('-').map(Number)
-  return `${MONTH_NAMES[m - 1].slice(0, 3)} ${d}`
+  const weekday = date.toLocaleDateString('en-US', { weekday: 'short' })
+  return `${weekday}, ${MONTH_NAMES[m - 1].slice(0, 3)} ${d}`
 }
 
 /**

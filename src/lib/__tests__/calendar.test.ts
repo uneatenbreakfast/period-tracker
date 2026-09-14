@@ -32,6 +32,8 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain("import { cycleDayLabel, forecastWindow, historicalEstimates } from '../lib/cycle'")
     expect(source).toContain('data-testid="calendar-cycle-day"')
     expect(source).toContain('data-testid="calendar-cycle-date"')
+    expect(source).toContain("const weekday = date.toLocaleDateString('en-US', { weekday: 'short' })")
+    expect(source).toContain('return `${weekday}, ${MONTH_NAMES[m - 1].slice(0, 3)} ${d}`')
     expect(source).toContain('className="mt-3 flex items-center justify-center gap-2 px-4 pb-3 text-center text-sm font-bold text-ink-soft"')
     expect(source).toContain("? `Day ${cycleDay.day}`")
     expect(source).toContain("`Day ${cycleDay.day} of ${cycleDay.total}`")
