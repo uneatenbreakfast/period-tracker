@@ -1057,7 +1057,7 @@ export default function Calendar({
         <button
           type="button"
           onClick={onOpenForm}
-          className="mx-4 mt-2 mb-3 w-[calc(100%-2rem)] rounded-full bg-rose-400 px-5 py-3 text-sm font-bold text-white shadow-[0_3px_10px_rgba(217,111,147,0.4)] transition-colors hover:bg-rose-500"
+          className="mx-4 mt-2 mb-3 w-[calc(100%-2rem)] rounded-full bg-rose-400 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-rose-500"
         >
           Open notes &amp; mood
         </button>

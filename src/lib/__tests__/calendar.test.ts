@@ -77,6 +77,8 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain('onOpenForm?: () => void')
     expect(source).toContain('{onOpenForm && (')
     expect(source).toContain('Open notes &amp; mood')
+    expect(source).toContain('className="mx-4 mt-2 mb-3 w-[calc(100%-2rem)] rounded-full bg-rose-400 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-rose-500"')
+    expect(source).not.toContain('className="mx-4 mt-2 mb-3 w-[calc(100%-2rem)] rounded-full bg-rose-400 px-5 py-3 text-sm font-bold text-white shadow-[0_3px_10px_rgba(217,111,147,0.4)] transition-colors hover:bg-rose-500"')
     expect(source).toContain('data-testid="calendar-cycle-date"')
     expect(source.indexOf('data-testid="calendar-cycle-date"')).toBeLessThan(source.indexOf('Open notes &amp; mood'))
     expect(appSource).not.toContain("import DaySummary from './components/DaySummary'")
