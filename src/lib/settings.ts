@@ -7,7 +7,7 @@ export const DEFAULT_CALENDAR_STYLE: CalendarStyle = {
   fertile: '#99d6f2', // light blue (calendar fertile/ovulation-day background)
   ovulation: '#9ca3af', // gray-400
   safe: '#e3eddd', // sage-100
-  monthTint: '#8ac9e6', // slightly darker ovulation/fertile blue wash
+  monthTint: '#5bbce8', // more saturated ovulation/fertile blue wash
   trendFertile: '#99d6f2', // Fitbit fertile-window blue (trends bars)
   trendOvulation: '#4bb5e5', // marker circle on cycle bars (reference blue)
   ringFollicular: '#e5e7eb', // gray-200
@@ -59,8 +59,8 @@ export function sanitizeCalendarStyle(raw: Partial<CalendarStyle> | null | undef
     'ringLuteal',
   ] as const) {
     const v = raw[key]
-    // Migrate old lavender and darker gray defaults to the shipped gray.
-    const LEGACY_MONTH_TINTS = ['#e0d6f2', '#dfe3e8', '#eef0f2']
+    // Migrate old lavender, gray, and low-saturation blue defaults.
+    const LEGACY_MONTH_TINTS = ['#e0d6f2', '#dfe3e8', '#eef0f2', '#8ac9e6']
     const isLegacyTint = key === 'monthTint' && typeof v === 'string' && LEGACY_MONTH_TINTS.includes(v.toLowerCase())
     if (typeof v === 'string' && HEX_RE.test(v) && !isLegacyTint) {
       out[key] = v.length === 4 ? expandHex(v.toLowerCase()) : v.toLowerCase()
