@@ -49,6 +49,12 @@ export function lighten(hex: string, ratio: number): string {
   return mixHex(hex, '#ffffff', ratio)
 }
 
+/** Increase saturation while preserving hue and brightness. */
+export function saturate(hex: string, amount: number): string {
+  const hsv = hexToHsv(hex)
+  return hsvToHex({ ...hsv, s: Math.min(1, hsv.s + amount) })
+}
+
 /**
  * Contrasting ring shade for a marker sitting ON a colored fill — white on
  * dark fills, a darkened shade of the fill on light fills. Keeps a selection

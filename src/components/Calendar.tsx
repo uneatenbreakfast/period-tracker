@@ -26,7 +26,7 @@ import {
 } from '../lib/rangeDrag'
 import type { RangeDrag } from '../lib/rangeDrag'
 import { TINT_RADIUS_PX, cellFillClass, cellFillStyle, cellHighlightClass, cellHighlightStyle, cellLayoutClass, dragShape, isTintMonth, monthTintCuts, monthTintSegments, runShape, selectionRingColor } from '../lib/rangeStyle'
-import { darken } from '../lib/color'
+import { saturate, darken } from '../lib/color'
 import type { DayShape, MonthTintSeg } from '../lib/rangeStyle'
 import { beginEdit, commitEdit, deleteRange, editAnchorWeek, extendEditRange, moveEnd, moveStart, runBoundsAt } from '../lib/editRange'
 import type { EditRange } from '../lib/editRange'
@@ -814,7 +814,9 @@ export default function Calendar({
                   const selRingColor = isSelected || isToday
                     ? selectionRingColor(shape, shapeOrigin, calStyle)
                     : null
-                  const ovulationRingColor = isOvulation ? darken(calStyle.fertile, 0.42) : null
+                  // Ovulation day uses fertile-window blue, with extra saturation
+                  // so filled marker reads as same category, stronger emphasis.
+                  const ovulationRingColor = isOvulation ? saturate(calStyle.fertile, 0.25) : null
                   if (!cell.inMonth) cls += ' hover:bg-rose-50'
 
                   const grip = <span aria-hidden className="relative z-20 h-4 w-1 rounded-full bg-white/80" />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contrastRing, darken, hexToHsv, hexToRgb, hsvToHex, lighten, mixHex, rgbToHex } from '../color'
+import { contrastRing, darken, hexToHsv, hexToRgb, hsvToHex, lighten, mixHex, rgbToHex, saturate } from '../color'
 
 describe('hexToRgb / rgbToHex', () => {
   it('round-trips channel values', () => {
@@ -66,6 +66,14 @@ describe('contrastRing', () => {
     expect(contrastRing('#969696')).toBe('#ffffff')
     // …just over it inverts to a darkened shade (never white-on-white).
     expect(contrastRing('#9b9b9b')).not.toBe('#ffffff')
+  })
+})
+
+describe('saturate', () => {
+  it('keeps fertile blue hue/value while increasing saturation', () => {
+    expect(saturate('#99d6f2', 0.25)).toBe('#5cc3f2')
+    expect(hexToHsv(saturate('#99d6f2', 0.25)).v).toBeCloseTo(hexToHsv('#99d6f2').v)
+    expect(hexToHsv(saturate('#99d6f2', 0.25)).s).toBeGreaterThan(hexToHsv('#99d6f2').s)
   })
 })
 
