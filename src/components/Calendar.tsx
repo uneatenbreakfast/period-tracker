@@ -721,7 +721,15 @@ export default function Calendar({
                           : { bottom: -TINT_RADIUS_PX, right: -TINT_RADIUS_PX }),
                     width: TINT_RADIUS_PX * 2,
                     height: TINT_RADIUS_PX * 2,
-                    borderRadius: '50%',
+                    // Quarter-arc cutout: rounded only on side facing tint,
+                    // so corner reads as a clean arc instead of white circle.
+                    borderRadius: cut.corner === 'tl'
+                      ? '0 0 100% 0'
+                      : cut.corner === 'tr'
+                        ? '0 0 0 100%'
+                        : cut.corner === 'bl'
+                          ? '0 100% 0 0'
+                          : '100% 0 0 0',
                     backgroundColor: '#ffffff',
                   }}
                 />

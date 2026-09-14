@@ -19,7 +19,7 @@ import { darken, desaturate } from '../color'
 
 describe('month tint corner scale', () => {
   it('uses compact white corner cutouts', () => {
-    expect(TINT_RADIUS_PX).toBe(10)
+    expect(TINT_RADIUS_PX).toBe(8)
   })
 })
 

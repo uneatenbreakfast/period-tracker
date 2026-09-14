@@ -59,7 +59,8 @@ describe('calendar ovulation marker', () => {
     expect(source).not.toContain('futureMonthBackground')
     expect(source).toContain('borderRadius: `${seg.tl ? TINT_RADIUS_PX')
     expect(source).toContain('tintCutsByRow')
-    expect(source).toContain("borderRadius: '50%'")
+    expect(source).toContain("borderRadius: cut.corner === 'tl'")
+    expect(source).toContain("? '0 0 100% 0'")
     expect(rangeStyleSource).toContain('export const TINT_RADIUS_PX = 8')
   })
 
