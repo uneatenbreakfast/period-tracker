@@ -16,10 +16,10 @@ describe('calendar ovulation marker', () => {
     expect(source).not.toContain('right-1 top-1')
   })
 
-  it('adds a darker blue selection-style outline to ovulation days', () => {
-    expect(source).toContain('const ovulationRingColor = isOvulation ? darken(calStyle.fertile, 0.42) : null')
-    expect(source).toContain('ovulationRingColor ?? selRingColor')
-    expect(source).toContain("data-testid={ovulationRingColor ? 'calendar-ovulation-ring'")
+  it('renders ovulation days as filled darker-blue circles', () => {
+    expect(source).toContain("className={`pointer-events-none absolute inset-0 z-[2] m-auto h-8 w-8 rounded-full ${ovulationRingColor ? 'text-white' : 'border-2'}`}")
+    expect(source).toContain('backgroundColor: ovulationRingColor')
+    expect(source).not.toContain('style={{ borderColor: ovulationRingColor ?? selRingColor! }}')
   })
 
   it('renders today as the same selection circle used by selected days', () => {

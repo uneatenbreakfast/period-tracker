@@ -950,8 +950,8 @@ export default function Calendar({
                         <span
                           data-testid={ovulationRingColor ? 'calendar-ovulation-ring' : undefined}
                           aria-hidden
-                          className="pointer-events-none absolute inset-0 z-[2] m-auto h-8 w-8 rounded-full border-2"
-                          style={{ borderColor: ovulationRingColor ?? selRingColor! }}
+                          className={`pointer-events-none absolute inset-0 z-[2] m-auto h-8 w-8 rounded-full ${ovulationRingColor ? 'text-white' : 'border-2'}`}
+                          style={ovulationRingColor ? { backgroundColor: ovulationRingColor } : { borderColor: selRingColor! }}
                         />
                       ) : null}
                       {editHandle === 'start' ? grip : null}
