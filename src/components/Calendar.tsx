@@ -1039,29 +1039,31 @@ export default function Calendar({
             )
           })}
       </div>
-      <div
-        data-testid="calendar-cycle-day"
-        className="mt-3 flex items-center justify-center gap-2 border-t border-rose-100 px-4 pt-3 text-center text-sm font-bold text-ink-soft"
-      >
-        <span data-testid="calendar-cycle-date">{fmtDay(displayedDate)}</span>
-        <span aria-hidden="true">·</span>
-        <span>
-          {cycleDay
-            ? cycleDay.total === null
-              ? `Day ${cycleDay.day}`
-              : `Day ${cycleDay.day} of ${cycleDay.total}`
-            : 'No cycle yet'}
-        </span>
-      </div>
-      {onOpenForm && (
-        <button
-          type="button"
-          onClick={onOpenForm}
-          className="mx-4 mt-2 mb-3 w-[calc(100%-2rem)] rounded-full bg-rose-400 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-rose-500"
+      <div className="mt-3 border-t border-gray-200 pt-3">
+        <div
+          data-testid="calendar-cycle-day"
+          className="flex items-center justify-center gap-2 px-4 text-center text-sm font-bold text-ink-soft"
         >
-          Open notes &amp; mood
-        </button>
-      )}
+          <span data-testid="calendar-cycle-date">{fmtDay(displayedDate)}</span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {cycleDay
+              ? cycleDay.total === null
+                ? `Day ${cycleDay.day}`
+                : `Day ${cycleDay.day} of ${cycleDay.total}`
+              : 'No cycle yet'}
+          </span>
+        </div>
+        {onOpenForm && (
+          <button
+            type="button"
+            onClick={onOpenForm}
+            className="mx-4 mt-2 mb-3 w-[calc(100%-2rem)] rounded-full bg-rose-400 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-rose-500"
+          >
+            Open notes &amp; mood
+          </button>
+        )}
+      </div>
       {undoState && (
         <div className="animate-slide-up absolute bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full bg-ink px-4 py-2 shadow-lg">
           <span className="text-sm font-bold text-white">{undoState.message}</span>
