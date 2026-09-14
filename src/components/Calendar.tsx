@@ -1044,7 +1044,7 @@ export default function Calendar({
             )
           })}
       </div>
-      <div className="mt-3 border-t border-gray-200 pt-3">
+      <div className="mt-3 pt-3">
         <div
           data-testid="calendar-cycle-day"
           className="flex items-center justify-center gap-2 px-4 text-center text-sm font-bold text-ink-soft"
