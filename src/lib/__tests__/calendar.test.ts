@@ -34,7 +34,7 @@ describe('calendar ovulation marker', () => {
   it('shows TODAY above the circle without shifting day-number alignment', () => {
     expect(source).toContain('TODAY')
     expect(source).not.toContain("{isToday && <span className=\"text-[9px] font-extrabold leading-none text-gray-800\">Today</span>}")
-    expect(source).toContain('className="pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 text-[9px] font-extrabold leading-none text-gray-800"')
+    expect(source).toContain('className="pointer-events-none absolute left-1/2 -top-0.5 z-10 -translate-x-1/2 text-[9px] font-extrabold leading-none text-gray-800"')
     expect(source).toContain('className="relative z-10 flex flex-col items-center justify-center gap-0.5"')
     expect(source).toContain('<span>{Number(cell.iso.slice(8))}</span>')
   })
