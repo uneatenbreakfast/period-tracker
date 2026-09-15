@@ -31,6 +31,11 @@ describe('calendar ovulation marker', () => {
     expect(source).not.toContain('bottom-1 left-1/2 z-10 h-1 w-1')
   })
 
+  it('shows Today above today’s number without shifting day-number alignment', () => {
+    expect(source).toContain("{isToday && <span className=\"text-[9px] font-extrabold leading-none text-gray-800\">Today</span>}")
+    expect(source).toContain('className="relative z-10 flex flex-col items-center justify-center gap-0.5"')
+  })
+
   it('does not render a calendar legend', () => {
     expect(source).not.toContain('data-testid="calendar-legend"')
     expect(source).not.toContain('data-legend=')
