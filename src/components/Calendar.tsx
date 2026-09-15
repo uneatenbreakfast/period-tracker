@@ -924,7 +924,7 @@ export default function Calendar({
                         <span
                           data-testid="calendar-note-dot"
                           aria-label="Has note"
-                          className="pointer-events-none absolute bottom-3 left-1/2 z-20 h-1 w-1 -translate-x-1/2 rounded-full bg-current"
+                          className="pointer-events-none absolute bottom-3 left-1/2 z-20 h-0.5 w-0.5 -translate-x-1/2 rounded-full bg-current"
                         />
                       ) : null}
                       {editHandle === 'end' ? grip : null}
