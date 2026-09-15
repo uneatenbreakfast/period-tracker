@@ -920,9 +920,13 @@ export default function Calendar({
                             {MONTH_NAMES[Number(cell.iso.slice(5, 7)) - 1].slice(0, 3)}
                           </span>
                         )}
-                        {isToday && <span className="text-[9px] font-extrabold leading-none text-gray-800">Today</span>}
                         <span>{Number(cell.iso.slice(8))}</span>
                       </span>
+                      {isToday && (
+                        <span className="pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 text-[9px] font-extrabold leading-none text-gray-800">
+                          Today
+                        </span>
+                      )}
                       {/* Post-it note glyph — absolutely positioned in the cell
                           corner so it never shifts the day number's vertical
                           centering (it used to sit in the flex flow below the
