@@ -25,7 +25,7 @@ import {
   SLOP_PX,
 } from '../lib/rangeDrag'
 import type { RangeDrag } from '../lib/rangeDrag'
-import { TINT_RADIUS_PX, cellFillClass, cellFillStyle, cellHighlightClass, cellHighlightStyle, cellLayoutClass, dragShape, isTintMonth, monthTintCuts, monthTintSegments, runShape, selectionRingColor } from '../lib/rangeStyle'
+import { TINT_RADIUS_PX, cellFillClass, cellFillStyle, cellHighlightClass, cellHighlightStyle, cellLayoutClass, dragShape, isTintMonth, monthTintSegments, runShape, selectionRingColor } from '../lib/rangeStyle'
 import { saturate, darken, desaturate } from '../lib/color'
 import type { DayShape, MonthTintSeg } from '../lib/rangeStyle'
 import { beginEdit, commitEdit, deleteRange, editAnchorWeek, extendEditRange, moveEnd, moveStart, runBoundsAt } from '../lib/editRange'
@@ -163,15 +163,6 @@ export default function Calendar({
     return m
   }, [weeks])
 
-  const tintCutsByRow = useMemo(() => {
-    const m = new Map<number, { row: number; col: number; corner: 'tl' | 'tr' | 'bl' | 'br' }[]>()
-    for (const cut of monthTintCuts(weeks)) {
-      let arr = m.get(cut.row)
-      if (!arr) { arr = []; m.set(cut.row, arr) }
-      arr.push(cut)
-    }
-    return m
-  }, [weeks])
 
 
   // Edit mode for an existing committed run: drag the start/end handles,
@@ -700,40 +691,6 @@ export default function Calendar({
                   borderRadius: `${seg.tl ? TINT_RADIUS_PX : 0}px ${seg.tr ? TINT_RADIUS_PX : 0}px ${seg.br ? TINT_RADIUS_PX : 0}px ${seg.bl ? TINT_RADIUS_PX : 0}px`,
                 }}
               />
-            ))}
-            {tintCutsByRow.get(wi)?.map((cut) => (
-              <div
-                key={`tint-cut-${cut.col}-${cut.corner}`}
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0"
-                style={{ left: `${(cut.col * 100) / 7}%`, width: `${100 / 7}%` }}
-              >
-                <span
-                  aria-hidden
-                  className="absolute"
-                  style={{
-                    ...(cut.corner === 'tl'
-                      ? { top: -TINT_RADIUS_PX, left: -TINT_RADIUS_PX }
-                      : cut.corner === 'tr'
-                        ? { top: -TINT_RADIUS_PX, right: -TINT_RADIUS_PX }
-                        : cut.corner === 'bl'
-                          ? { bottom: -TINT_RADIUS_PX, left: -TINT_RADIUS_PX }
-                          : { bottom: -TINT_RADIUS_PX, right: -TINT_RADIUS_PX }),
-                    width: TINT_RADIUS_PX * 2,
-                    height: TINT_RADIUS_PX * 2,
-                    // Quarter-arc cutout: rounded only on side facing tint,
-                    // so corner reads as a clean arc instead of white circle.
-                    borderRadius: cut.corner === 'tl'
-                      ? '0 0 100% 0'
-                      : cut.corner === 'tr'
-                        ? '0 0 0 100%'
-                        : cut.corner === 'bl'
-                          ? '0 100% 0 0'
-                          : '100% 0 0 0',
-                    backgroundColor: '#ffffff',
-                  }}
-                />
-              </div>
             ))}
 
             {week.map((cell) => {

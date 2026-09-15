@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { monthTintBites, monthTintCuts, monthTintSegments } from '../rangeStyle'
+import { monthTintSegments } from '../rangeStyle'
 import { addDays } from '../dates'
 import type { MonthCell } from '../dates'
 
@@ -105,71 +105,3 @@ function strip(start: string, rows: number): MonthCell[][] {
   return weeks
 }
 
-describe('monthTintBites', () => {
-  it('br scoop on the last white day before a mid-row even-month start', () => {
-    // Sep 21–27 (white), Sep 28–Oct 4 (Sep 28–30 white, Oct 1–4 tinted),
-    // Oct 5–11 (tinted). Sep 30 (r1 col2) has Oct tinted to its right (Oct 1)
-    // AND below (Oct 7, same column next row), so its bottom-right corner gets
-    // the quarter-disc bite that rounds the tint's reentrant corner.
-    const bites = monthTintBites(strip('2026-09-21', 3))
-    expect(bites).toEqual([{ row: 1, col: 2, corner: 'br' }])
-  })
-
-  it('tl scoop on the first white day after a mid-row even-month end', () => {
-    // Oct 19–25 (tinted), Oct 26–Nov 1 (Oct 26–31 tinted, Nov 1 white),
-    // Nov 2–8 (white). Nov 1 (r1 col6) has Oct tinted to its left AND above,
-    // so its top-left corner gets the mirrored bite.
-    const bites = monthTintBites(strip('2026-10-19', 3))
-    expect(bites).toEqual([{ row: 1, col: 6, corner: 'tl' }])
-  })
-
-  it('emits nothing when only one side of the corner is tinted', () => {
-    // Aug 31 2026 is a Monday, so the row is [Aug 31, Sep 1–6]: Sep 1 has tint
-    // to its left only (no tinted row above in this 2-row window) — a single
-    // tinted neighbor is not enough for either scoop orientation.
-    expect(monthTintBites(strip('2026-08-31', 2))).toEqual([])
-  })
-
-  it('tl scoop also fires at an even-month end when the odd month starts mid-row', () => {
-    // Aug 24–30 (tinted), Aug 31 + Sep 1–6 (Aug 31 tinted, Sep white),
-    // Sep 7–13 (white). Sep 1 (r1 col1) has Aug tinted to its left (Aug 31)
-    // AND above (Aug 25, same column previous row) → tl bite.
-    const weeks = strip('2026-08-24', 3)
-    expect(weeks[1][0].iso).toBe('2026-08-31') // sanity: boundary row
-    const bites = monthTintBites(weeks)
-    expect(bites).toEqual([{ row: 1, col: 1, corner: 'tl' }])
-  })
-
-  it('emits nothing when the tinted row below is missing (bite needs the wrap)', () => {
-    // Only the boundary row: Sep 30 has Oct to its right but no tinted row
-    // beneath — no wrap, no bite.
-    expect(monthTintBites(strip('2026-09-21', 2))).toEqual([])
-  })
-
-  it('ignores out-of-month cells as bite candidates', () => {
-    const weeks = strip('2026-09-21', 3)
-    weeks[1][2].inMonth = false // Sep 30 no longer part of September
-    expect(monthTintBites(weeks)).toEqual([])
-  })
-
-  it('emits nothing for all-tinted or all-white windows', () => {
-    expect(monthTintBites(strip('2026-08-03', 4))).toEqual([]) // August only
-    expect(monthTintBites(strip('2026-09-07', 2))).toEqual([]) // September only
-  })
-})
-
-describe('monthTintCuts', () => {
-  it('rounds the untinted wrap cell, not three tinted neighbours', () => {
-    const weeks = strip('2026-09-21', 3)
-    expect(monthTintCuts(weeks)).toEqual([{ row: 1, col: 2, corner: 'br' }])
-  })
-
-  it('rounds white month-start corner beside tinted prior month', () => {
-    const weeks = strip('2026-10-19', 3)
-    expect(monthTintCuts(weeks)).toEqual([{ row: 1, col: 6, corner: 'tl' }])
-  })
-
-  it('emits no cuts when the wrap below is missing', () => {
-    expect(monthTintCuts(strip('2026-09-21', 2))).toEqual([])
-  })
-})
