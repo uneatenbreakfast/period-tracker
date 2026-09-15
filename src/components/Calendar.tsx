@@ -924,7 +924,7 @@ export default function Calendar({
                       </span>
                       {isToday && (
                         <span className="pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 text-[9px] font-extrabold leading-none text-gray-800">
-                          Today
+                          TODAY
                         </span>
                       )}
                       {/* Post-it note glyph — absolutely positioned in the cell
