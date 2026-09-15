@@ -39,6 +39,14 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain('<span>{Number(cell.iso.slice(8))}</span>')
   })
 
+  it('renders note dot beneath day number without changing alignment or text contrast', () => {
+    expect(source).toContain('data-testid="calendar-note-dot"')
+    expect(source).toContain('absolute bottom-1 left-1/2 z-20 h-1 w-1 -translate-x-1/2 rounded-full bg-current')
+    expect(source).toContain('`currentColor` follows cell text contrast on every fill.')
+    expect(source).toContain('{entry?.notes ? (')
+    expect(source).not.toContain('NoteIcon')
+  })
+
   it('does not render a calendar legend', () => {
     expect(source).not.toContain('data-testid="calendar-legend"')
     expect(source).not.toContain('data-legend=')

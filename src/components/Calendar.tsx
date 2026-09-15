@@ -75,15 +75,6 @@ const fmtDay = (iso: string) => {
  */
 const LOAD_MORE_AT_PX = 120
 
-/** Post-it note glyph marking a day that has a note (BLOOM note symbol). */
-function NoteIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>
-      <path d="M19 3H4.99C3.88 3 3 3.9 3 5l.01 14c0 1.1.88 2 1.99 2h9l10-10V5c0-1.1-.9-2-2-2zM7 8h10v2H7V8zm5 6H7v-2h5v2zm2 5v-7h7l-7 7z" />
-    </svg>
-  )
-}
-
 export default function Calendar({
   snap,
   selectedDate,
@@ -927,13 +918,13 @@ export default function Calendar({
                           TODAY
                         </span>
                       )}
-                      {/* Post-it note glyph — absolutely positioned in the cell
-                          corner so it never shifts the day number's vertical
-                          centering (it used to sit in the flex flow below the
-                          day number, pushing it up). */}
+                      {/* Note marker stays absolute so it cannot shift day-number alignment.
+                          `currentColor` follows cell text contrast on every fill. */}
                       {entry?.notes ? (
-                        <NoteIcon
-                          className={`pointer-events-none absolute top-0.5 right-0.5 z-10 h-[10px] w-[10px] ${shape ? 'text-white' : 'text-ink/70'}`}
+                        <span
+                          data-testid="calendar-note-dot"
+                          aria-label="Has note"
+                          className="pointer-events-none absolute bottom-1 left-1/2 z-20 h-1 w-1 -translate-x-1/2 rounded-full bg-current"
                         />
                       ) : null}
                       {editHandle === 'end' ? grip : null}
