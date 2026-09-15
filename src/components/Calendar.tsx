@@ -64,7 +64,8 @@ const fmtDay = (iso: string) => {
   const date = fromISODate(iso)
   const [, m, d] = iso.split('-').map(Number)
   const weekday = date.toLocaleDateString('en-US', { weekday: 'short' })
-  return `${weekday}, ${MONTH_NAMES[m - 1].slice(0, 3)} ${d}`
+  const year = date.getFullYear()
+  return `${weekday}, ${MONTH_NAMES[m - 1].slice(0, 3)} ${d}, ${year}`
 }
 
 /**
