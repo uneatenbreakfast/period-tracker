@@ -82,8 +82,11 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain('className="mb-1 bg-white px-4 pb-1.5 pt-3 shadow-[0_3px_8px_-4px_rgba(0,0,0,0.28)]"')
   })
 
-  it('uses extra-bold dark-grey font for calendar month labels', () => {
+  it('uses extra-bold dark-grey font for calendar month labels above aligned day numbers', () => {
     expect(source).toContain("text-[9px] font-extrabold uppercase leading-none tracking-wide text-gray-800")
+    expect(source).toContain('pointer-events-none absolute left-1/2 -top-0.5 z-10 -translate-x-1/2')
+    expect(source).toContain('className="relative z-10 flex items-center justify-center"')
+    expect(source).not.toContain('relative z-10 flex flex-col items-center justify-center gap-0.5')
   })
 
   it('keeps pink dotted borders for predicted calendar days without black borders', () => {

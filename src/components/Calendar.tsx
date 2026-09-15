@@ -914,14 +914,14 @@ export default function Calendar({
                         />
                       ) : null}
                       {editHandle === 'start' ? grip : null}
-                      <span className="relative z-10 flex flex-col items-center justify-center gap-0.5">
-                        {isMonthStart && (
-                          <span className={`text-[9px] font-extrabold uppercase leading-none tracking-wide text-gray-800 ${edit ? 'border-l-2 border-rose-400 pl-0.5' : ''}`}>
-                            {MONTH_NAMES[Number(cell.iso.slice(5, 7)) - 1].slice(0, 3)}
-                          </span>
-                        )}
+                      <span className="relative z-10 flex items-center justify-center">
                         <span>{Number(cell.iso.slice(8))}</span>
                       </span>
+                      {isMonthStart && (
+                        <span className={`pointer-events-none absolute left-1/2 -top-0.5 z-10 -translate-x-1/2 text-[9px] font-extrabold uppercase leading-none tracking-wide text-gray-800 ${edit ? 'border-l-2 border-rose-400 pl-0.5' : ''}`}>
+                          {MONTH_NAMES[Number(cell.iso.slice(5, 7)) - 1].slice(0, 3)}
+                        </span>
+                      )}
                       {isToday && (
                         <span className="pointer-events-none absolute left-1/2 -top-0.5 z-10 -translate-x-1/2 text-[9px] font-extrabold leading-none text-gray-800">
                           TODAY
