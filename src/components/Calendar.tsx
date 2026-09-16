@@ -920,7 +920,7 @@ export default function Calendar({
                       )}
                       {/* Note marker stays absolute so it cannot shift day-number alignment.
                           `currentColor` follows cell text contrast on every fill. */}
-                      {entry?.notes ? (
+                      {entry?.notes !== undefined ? (
                         <span
                           data-testid="calendar-note-dot"
                           aria-label="Has note"

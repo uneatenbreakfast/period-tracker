@@ -47,6 +47,7 @@ export default function App() {
   // from `selectedDate` so the summary stays beneath the calendar while the
   // form logs input, and so summary + form never stack in the same mount.
   const [formDate, setFormDate] = useState<string | null>(null)
+  const [unsavedNotes, setUnsavedNotes] = useState<{ date: string; notes: string } | null>(null)
   const [tab, setTab] = useState<Tab>('calendar')
   const now = new Date()
 
@@ -137,7 +138,7 @@ export default function App() {
       setSnap((s) => {
         const next = upsertReact(s, formDate, { flow: undefined })
         const e = getEntry(next, formDate)
-        if (e && !e.flow && e.symptoms.length === 0 && !e.notes) return removeEntry(next, formDate)
+        if (e && !e.flow && e.symptoms.length === 0 && e.notes === undefined) return removeEntry(next, formDate)
         return next
       })
     } else {
@@ -159,9 +160,13 @@ export default function App() {
     setSnap((s) => {
       const next = upsertReact(s, formDate, { notes })
       const e = getEntry(next, formDate)
-      if (e && !e.flow && e.symptoms.length === 0 && !e.notes) return removeEntry(next, formDate)
+      if (e && !e.flow && e.symptoms.length === 0 && e.notes === undefined) return removeEntry(next, formDate)
       return next
     })
+  }
+
+  const saveNotesForDate = (date: string, notes: string) => {
+    setSnap((s) => upsertReact(s, date, { notes: notes.trim() }))
   }
 
   const clearDay = (date: string) => {
@@ -471,6 +476,12 @@ export default function App() {
             snap={snap}
             selectedDate={selectedDate}
             onSelect={(d) => {
+              if (formDate && unsavedNotes?.date === formDate) {
+                const save = window.confirm('Save notes before leaving this day?')
+                if (save) saveNotesForDate(formDate, unsavedNotes.notes)
+                if (!save && !window.confirm('Discard unsaved notes?')) return
+                setUnsavedNotes(null)
+              }
               // Selecting a day updates calendar summary; close any open form.
               setFormDate(null)
               setSelectedDate(d)
@@ -496,6 +507,7 @@ export default function App() {
           onToggleFlow={toggleFlow}
           onToggleSymptom={toggleSymptom}
           onSaveNotes={saveNotes}
+          onDirtyChange={(dirty, notes) => setUnsavedNotes(dirty ? { date: formDate, notes } : null)}
           onClearDay={() => clearDay(formDate)}
           onClose={() => setFormDate(null)}
         />

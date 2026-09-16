@@ -35,16 +35,29 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain('TODAY')
     expect(source).not.toContain("{isToday && <span className=\"text-[9px] font-extrabold leading-none text-gray-800\">Today</span>}")
     expect(source).toContain('className="pointer-events-none absolute left-1/2 -top-0.5 z-10 -translate-x-1/2 text-[9px] font-extrabold leading-none text-gray-800"')
-    expect(source).toContain('className="relative z-10 flex flex-col items-center justify-center gap-0.5"')
+    expect(source).toContain('className="relative z-10 flex items-center justify-center"')
     expect(source).toContain('<span>{Number(cell.iso.slice(8))}</span>')
   })
 
-  it('renders note dot beneath day number without changing alignment or text contrast', () => {
+  it('renders note dot for explicitly saved notes, including an empty note after chip changes', () => {
     expect(source).toContain('data-testid="calendar-note-dot"')
     expect(source).toContain('absolute bottom-3 left-1/2 z-20 h-[3px] w-[3px] -translate-x-1/2 rounded-full bg-current')
     expect(source).toContain('`currentColor` follows cell text contrast on every fill.')
-    expect(source).toContain('{entry?.notes ? (')
+    expect(source).toContain("{entry?.notes !== undefined ? (")
     expect(source).not.toContain('NoteIcon')
+  })
+
+  it('prompts to save chip-only changes before closing the day sheet', () => {
+    const sheetSource = fs.readFileSync(path.resolve(__dirname, '../../components/DaySheet.tsx'), 'utf8')
+    expect(sheetSource).toContain('Save notes before leaving this day?')
+    expect(sheetSource).toContain('onToggleFlow(f.value)')
+    expect(sheetSource).toContain('onToggleSymptom(s.key)')
+    expect(sheetSource).toContain('onSaveNotes(notes.trim())')
+  })
+
+  it('saves an explicit empty note so chip changes get a calendar dot', () => {
+    expect(appSource).toContain('onSaveNotes={saveNotes}')
+    expect(appSource).toContain('notes: notes.trim()')
   })
 
   it('does not render a calendar legend', () => {

@@ -9,6 +9,7 @@ interface DaySheetProps {
   onToggleFlow: (flow: FlowLevel) => void
   onToggleSymptom: (key: string) => void
   onSaveNotes: (notes: string) => void
+  onDirtyChange?: (dirty: boolean, notes: string) => void
   onClearDay: () => void
   onClose: () => void
 }
@@ -19,13 +20,36 @@ export default function DaySheet({
   onToggleFlow,
   onToggleSymptom,
   onSaveNotes,
+  onDirtyChange,
   onClearDay,
   onClose,
 }: DaySheetProps) {
   const [notes, setNotes] = useState(entry?.notes ?? '')
   const [notesSaved, setNotesSaved] = useState(true)
 
-  useEffect(() => setNotes(entry?.notes ?? ''), [date, entry?.notes])
+  useEffect(() => {
+    setNotes(entry?.notes ?? '')
+    setNotesSaved(true)
+  }, [date, entry?.notes])
+
+  const markUnsaved = (nextNotes = notes) => {
+    setNotesSaved(false)
+    onDirtyChange?.(true, nextNotes)
+  }
+  const saveCurrentNotes = () => {
+    onSaveNotes(notes.trim())
+    setNotesSaved(true)
+    onDirtyChange?.(false, notes)
+  }
+  const requestClose = () => {
+    if (notesSaved) {
+      onClose()
+      return
+    }
+    const save = window.confirm('Save notes before leaving this day?')
+    if (save) saveCurrentNotes()
+    if (save || window.confirm('Discard unsaved notes?')) onClose()
+  }
 
   const title = fromISODate(date).toLocaleDateString('en-US', {
     weekday: 'long',
@@ -39,7 +63,7 @@ export default function DaySheet({
     <div
       data-sheet
       className="fixed inset-0 z-20 flex items-end justify-center bg-ink/30"
-      onClick={onClose}
+      onClick={requestClose}
     >
       <div
         className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-2xl"
@@ -52,7 +76,7 @@ export default function DaySheet({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="rounded-full bg-cream p-2 text-ink-soft transition-colors hover:bg-rose-50 hover:text-rose-500"
             aria-label="Close"
           >
@@ -69,7 +93,10 @@ export default function DaySheet({
                 <button
                   key={f.value}
                   type="button"
-                  onClick={() => onToggleFlow(f.value)}
+                  onClick={() => {
+                    onToggleFlow(f.value)
+                    markUnsaved()
+                  }}
                   className={`rounded-full px-4 py-2 text-sm font-semibold transition-all ${
                     active
                       ? 'bg-rose-400 text-white shadow-[0_3px_10px_rgba(217,111,147,0.4)]'
@@ -92,7 +119,10 @@ export default function DaySheet({
                 <button
                   key={s.key}
                   type="button"
-                  onClick={() => onToggleSymptom(s.key)}
+                  onClick={() => {
+                    onToggleSymptom(s.key)
+                    markUnsaved()
+                  }}
                   className={`rounded-full px-3.5 py-2 text-sm font-semibold transition-all ${
                     active
                       ? 'bg-gray-400 text-white shadow-[0_3px_10px_rgba(156,163,175,0.45)]'
@@ -112,7 +142,7 @@ export default function DaySheet({
             value={notes}
             onChange={(e) => {
               setNotes(e.target.value)
-              setNotesSaved(false)
+              markUnsaved(e.target.value)
             }}
             placeholder="Anything you want to remember about this day…"
             rows={3}
@@ -122,10 +152,7 @@ export default function DaySheet({
             <div className="mt-2 flex justify-end">
               <button
                 type="button"
-                onClick={() => {
-                  onSaveNotes(notes.trim())
-                  setNotesSaved(true)
-                }}
+                onClick={saveCurrentNotes}
                 className="rounded-full bg-rose-400 px-5 py-2 text-sm font-bold text-white shadow-[0_3px_10px_rgba(217,111,147,0.4)] transition-colors hover:bg-rose-500"
               >
                 Save notes
