@@ -272,7 +272,7 @@ export function predictNext(entries: DayEntry[], settings?: Settings): Predictio
 export interface WindowForecast {
   predictedDays: string[]
   fertileDays: string[]
-  safeDays: string[]
+
   /** One ovulation day per predicted cycle (the day the ring/dot marks). */
   ovulationDays: string[]
 }
@@ -283,7 +283,7 @@ export function forecastWindow(
   fromISO: string,
   toISO: string,
 ): WindowForecast {
-  const empty: WindowForecast = { predictedDays: [], fertileDays: [], safeDays: [], ovulationDays: [] }
+  const empty: WindowForecast = { predictedDays: [], fertileDays: [], ovulationDays: [] }
   if (toISO < fromISO) return empty
   const cycles = detectCycles(entries)
   const last = cycles[cycles.length - 1]
@@ -295,7 +295,7 @@ export function forecastWindow(
   const periodLen = averagePeriodLength(cycles, settings?.periodLength) ?? DEFAULT_PERIOD_LENGTH
   const predictedDays: string[] = []
   const fertileDays: string[] = []
-  const safeDays: string[] = []
+
   const ovulationDays: string[] = []
 
   // First predicted cycle starts one avg-length after the last logged start;
@@ -316,13 +316,10 @@ export function forecastWindow(
     for (let d = fertileStart; d <= fertileEnd; d = addDays(d, 1)) {
       if (d >= fromISO) fertileDays.push(d)
     }
-    // Safe (luteal): the gap after the fertile window up to the next period.
-    for (let d = addDays(fertileEnd, 1); d < nextStart; d = addDays(d, 1)) {
-      if (d >= fromISO) safeDays.push(d)
-    }
+
     nextStart = addDays(nextStart, avg)
   }
-  return { predictedDays, fertileDays, safeDays, ovulationDays }
+  return { predictedDays, fertileDays, ovulationDays }
 }
 
 export type CyclePhase = 'period' | 'follicular' | 'ovulation' | 'luteal'

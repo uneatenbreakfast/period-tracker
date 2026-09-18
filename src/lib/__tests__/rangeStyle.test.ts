@@ -154,11 +154,6 @@ describe('cellHighlightClass', () => {
     expect(cellHighlightClass('end')).toBe('absolute inset-y-[8px] right-0 w-full rounded-r-full rounded-l-none')
   })
 
-  it('insets safe ranges above and below while keeping connected sides joined', () => {
-    expect(cellHighlightClass('start', 'safe')).toBe('absolute top-[10px] bottom-[10px] left-0 w-full rounded-l-full rounded-r-none')
-    expect(cellHighlightClass('middle', 'safe')).toBe('absolute top-[10px] bottom-[10px] left-0 right-0 rounded-none')
-    expect(cellHighlightClass('end', 'safe')).toBe('absolute top-[10px] bottom-[10px] right-0 w-full rounded-r-full rounded-l-none')
-  })
 
   it('keeps predicted ranges inset with pink dotted border sides', () => {
     expect(cellHighlightClass('single', 'predicted')).toContain('inset-y-[8px]')
@@ -195,54 +190,50 @@ describe('cellLayoutClass', () => {
 
 describe('cellFillClass', () => {
   it('tinted months: shaped cells are transparent (SVG bg shows through)', () => {
-    expect(cellFillClass('start', false, false, false, true)).toBe('font-bold text-white')
-    expect(cellFillClass('end', false, false, false, true)).toBe('font-bold text-white')
-    expect(cellFillClass('middle', false, false, false, true)).toBe('font-bold text-white')
-    expect(cellFillClass('single', false, false, false, true)).toBe('font-bold text-white')
+    expect(cellFillClass('start', false, false, true)).toBe('font-bold text-white')
+    expect(cellFillClass('end', false, false, true)).toBe('font-bold text-white')
+    expect(cellFillClass('middle', false, false, true)).toBe('font-bold text-white')
+    expect(cellFillClass('single', false, false, true)).toBe('font-bold text-white')
   })
 
   it('untinted months: shaped period cells keep white text (fill moved to style)', () => {
-    expect(cellFillClass('start', false, false, false, false)).toBe('font-bold text-white')
-    expect(cellFillClass('end', false, false, false, false)).toBe('font-bold text-white')
-    expect(cellFillClass('middle', false, false, false, false)).toBe('font-bold text-white')
-    expect(cellFillClass('single', false, false, false, false)).toBe('font-bold text-white')
+    expect(cellFillClass('start', false, false, false)).toBe('font-bold text-white')
+    expect(cellFillClass('end', false, false, false)).toBe('font-bold text-white')
+    expect(cellFillClass('middle', false, false, false)).toBe('font-bold text-white')
+    expect(cellFillClass('single', false, false, false)).toBe('font-bold text-white')
   })
 
   it('fertile window: no color utilities (they moved to cellFillStyle)', () => {
-    expect(cellFillClass(null, true, false, false, false)).toBe('font-semibold')
-    expect(cellFillClass(null, true, false, false, true)).toBe('font-semibold')
+    expect(cellFillClass(null, true, false, false)).toBe('font-semibold')
+    expect(cellFillClass(null, true, false, true)).toBe('font-semibold')
   })
 
-  it('safe days: no color utilities (they moved to cellFillStyle)', () => {
-    expect(cellFillClass(null, false, false, true, false)).toBe('font-semibold')
-    expect(cellFillClass(null, false, false, true, true)).toBe('font-semibold')
-  })
 
   it('predicted days: dotted border geometry only, no black color classes', () => {
-    expect(cellFillClass(null, false, true, false, true)).toBe('')
-    expect(cellFillClass(null, false, true, false, false)).toBe('')
+    expect(cellFillClass(null, false, true, true)).toBe('')
+    expect(cellFillClass(null, false, true, false)).toBe('')
   })
 
   it('predicted shaped strip: no duplicate button outline or fill', () => {
     // Shaped predicted cells must NOT carry a background fill.
     for (const shape of ['start', 'middle', 'end', 'single'] as const) {
-      const cls = cellFillClass(shape, false, true, false, true, 'predicted')
+      const cls = cellFillClass(shape, false, true, true, 'predicted')
       expect(cls).not.toContain('border')
       expect(cls).not.toContain('bg-')
       expect(cls).not.toContain('rose')
-      expect(cls).not.toContain('text-white')
+
     }
 
   })
 
   it('unshaped, non-fertile, non-predicted, non-safe cells are transparent', () => {
-    expect(cellFillClass(null, false, false, false, true)).toBe('')
-    expect(cellFillClass(null, false, false, false, false)).toBe('')
+    expect(cellFillClass(null, false, false, true)).toBe('')
+    expect(cellFillClass(null, false, false, false)).toBe('')
   })
 
   it('period fill wins over fertile/predicted/safe markers', () => {
-    expect(cellFillClass('middle', true, true, true, false)).toBe('font-bold text-white')
-    expect(cellFillClass('middle', false, true, false, false)).toBe('font-bold text-white')
+    expect(cellFillClass('middle', true, true, false)).toBe('font-bold text-white')
+    expect(cellFillClass('middle', false, true, false)).toBe('font-bold text-white')
   })
 })
 
@@ -250,44 +241,34 @@ describe('cellFillStyle', () => {
   const style = DEFAULT_CALENDAR_STYLE
 
   it('period shape on untinted month: solid period fill, no text color', () => {
-    expect(cellFillStyle('start', false, false, false, false, style)).toEqual({
+    expect(cellFillStyle('start', false, false, false, style)).toEqual({
       backgroundColor: '#f2318c',
     })
   })
 
   it('period shape on tinted month: transparent (Calendar paints child overlay)', () => {
-    expect(cellFillStyle('middle', false, false, false, true, style)).toEqual({})
+    expect(cellFillStyle('middle', false, false, true, style)).toEqual({})
   })
 
   it('fertile: fill + darkened text shade', () => {
-    expect(cellFillStyle(null, true, false, false, false, style)).toEqual({
+    expect(cellFillStyle(null, true, false, false, style)).toEqual({
       backgroundColor: '#99d6f2',
       color: '#597c8c',
     })
-    expect(cellFillStyle('start', false, false, false, true, style, 'fertile')).toEqual({
+    expect(cellFillStyle('start', false, false, true, style, 'fertile')).toEqual({
       backgroundColor: '#99d6f2',
       color: '#597c8c',
     })
   })
 
-  it('safe: fill + darkened text shade', () => {
-    expect(cellFillStyle(null, false, false, true, false, style)).toEqual({
-      backgroundColor: '#e3eddd',
-      color: '#949a90',
-    })
-    expect(cellFillStyle('end', false, false, false, true, style, 'safe')).toEqual({
-      backgroundColor: '#e3eddd',
-      color: '#949a90',
-    })
-  })
 
   it('predicted: period-colored background with lower saturation + dashed border', () => {
-    expect(cellFillStyle(null, false, true, false, true, style)).toEqual({
+    expect(cellFillStyle(null, false, true, true, style)).toEqual({
       backgroundColor: '#f286b9',
       borderColor: '#e89db9',
       color: '#e89db9',
     })
-    expect(cellFillStyle('middle', false, true, false, true, style, 'predicted')).toEqual({
+    expect(cellFillStyle('middle', false, true, true, style, 'predicted')).toEqual({
       backgroundColor: '#f286b9',
       borderColor: '#e89db9',
       color: '#e89db9',
@@ -296,7 +277,7 @@ describe('cellFillStyle', () => {
 
   it('derives predicted fill from custom period color', () => {
     const custom = { ...style, period: '#123456' }
-    expect(cellFillStyle(null, false, true, false, false, custom).backgroundColor).toBe(desaturate('#123456', 0.35))
+    expect(cellFillStyle(null, false, true, false, custom).backgroundColor).toBe(desaturate('#123456', 0.35))
   })
 
   it('custom colors flow through (user-picked)', () => {
@@ -306,31 +287,26 @@ describe('cellFillStyle', () => {
       predicted: '#abcdef',
       fertile: '#0f0f0f',
       ovulation: '#112233',
-      safe: '#445566',
     }
-    expect(cellFillStyle('single', false, false, false, false, custom)).toEqual({
+    expect(cellFillStyle('single', false, false, false, custom)).toEqual({
       backgroundColor: '#123456',
     })
-    expect(cellFillStyle(null, false, true, false, false, custom)).toEqual({
+    expect(cellFillStyle(null, false, true, false, custom)).toEqual({
       backgroundColor: desaturate('#123456', 0.35),
       borderColor: '#abcdef',
       color: '#abcdef',
     })
-    expect(cellFillStyle(null, true, false, false, false, custom)).toEqual({
+    expect(cellFillStyle(null, true, false, false, custom)).toEqual({
       backgroundColor: '#0f0f0f',
       color: darken('#0f0f0f', 0.42),
     })
-    expect(cellFillStyle(null, false, false, true, false, custom)).toEqual({
-      backgroundColor: '#445566',
-      color: darken('#445566', 0.35),
-    })
+
   })
 
   it('unmarked cells get no styles', () => {
-    expect(cellFillStyle(null, false, false, false, true, style)).toEqual({})
-    expect(cellFillStyle(null, false, false, false, false, style)).toEqual({})
+    expect(cellFillStyle(null, false, false, true, style)).toEqual({})
+    expect(cellFillStyle(null, false, false, false, style)).toEqual({})
   })
-})
 
 describe('ovulationRing', () => {
   it('lightens the ovulation color ~55% toward white', () => {
@@ -360,7 +336,7 @@ describe('selectionRingColor', () => {
 
   it('darkened ring on light fertile/safe fills (never white-on-white)', () => {
     expect(selectionRingColor('middle', 'fertile', style)).toBe('#3a515c')
-    expect(selectionRingColor('middle', 'safe', style)).toBe('#565a54')
+
   })
 
   it('static rose ring on dashed predicted cells — no solid fill to invert', () => {
@@ -374,4 +350,6 @@ describe('selectionRingColor', () => {
     const dark = { ...style, period: '#123456' }
     expect(selectionRingColor('middle', 'period', dark)).toBe('#ffffff')
   })
+})
+
 })

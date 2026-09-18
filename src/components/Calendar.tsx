@@ -105,7 +105,7 @@ export default function Calendar({
   // are appended by growFuture, keeping predictions continuous and infinite.
   const forecast = useMemo(() => {
     if (weeks.length === 0 || weeks[0].length === 0) {
-      return { predictedDays: [], fertileDays: [], safeDays: [], ovulationDays: [] }
+      return { predictedDays: [], fertileDays: [], ovulationDays: [] }
     }
     const flat = weeks.flat()
     const fromISO = flat[0].iso
@@ -120,13 +120,13 @@ export default function Calendar({
   const history = useMemo(() => historicalEstimates(snap.entries), [snap.entries])
   const predictedDays = forecast.predictedDays
   const fertileDays = forecast.fertileDays
-  const safeDays = snap.settings.showSafeDays ? forecast.safeDays : []
+
   const ovulationDays = forecast.ovulationDays
   // O(1) marker membership sets: the window-wide forecast plus the historical
   // estimates merged in, so past months render the same fills/dot/legend as
   // the forward prediction.
   const predictedSet = useMemo(() => new Set(predictedDays), [predictedDays])
-  const safeSet = useMemo(() => new Set(safeDays), [safeDays])
+
   const fertileAll = useMemo(() => {
     const s = new Set(fertileDays)
     for (const d of history.fertileDays) s.add(d)
@@ -691,26 +691,26 @@ export default function Calendar({
                   const isPredicted = predictedSet.has(cell.iso)
                   const isFertile = fertileAll.has(cell.iso)
                   const isOvulation = ovulationSet.has(cell.iso)
-                  const isSafe = safeSet.has(cell.iso)
+
                   // Calculate shapes for all range types (connected-strip look).
                   // Priority: period > fertile > predicted > safe. Edit mode
                   // replaces the committed run with the edited bounds.
                   const fertileShape = isFertile ? runShape(cell.iso, (iso) => fertileAll.has(iso)) : null
                   const predictedShape = isPredicted ? runShape(cell.iso, (iso) => predictedSet.has(iso)) : null
-                  const safeShape = isSafe ? runShape(cell.iso, (iso) => safeSet.has(iso)) : null
+
                   const shape = edit
                     ? dragShape(cell.iso, edit.start, edit.end)
                     : isPeriod
                       ? committedShape(cell.iso)
-                      : dragShapeFor(cell.iso) ?? fertileShape ?? predictedShape ?? safeShape
+                      : dragShapeFor(cell.iso) ?? fertileShape ?? predictedShape
                   // Which range produced the shape? Drives fill color.
-                  const shapeOrigin: 'period' | 'fertile' | 'predicted' | 'safe' | undefined =
+                  const shapeOrigin: 'period' | 'fertile' | 'predicted' | undefined =
                     edit ? undefined
                     : isPeriod ? 'period'
                     : dragShapeFor(cell.iso) ? undefined   // drag preview = period
                     : fertileShape ? 'fertile'
                     : predictedShape ? 'predicted'
-                    : safeShape ? 'safe'
+
                     : undefined
                   // Range overlays use same inset geometry for period, fertile,
                   // safe, predicted strips. Predicted keeps dashed outline.
@@ -737,12 +737,12 @@ export default function Calendar({
                   if (!cell.inMonth) cls += ' opacity-15 text-ink-soft/40'
                   // Fill: shapes paint rose/gray/sage depending on range;
                   // unshaped cells stay transparent so the tint segments show.
-                  cls += ' ' + cellFillClass(shape, isFertile, isPredicted, isSafe, monthTint, shapeOrigin)
+                  cls += ' ' + cellFillClass(shape, isFertile, isPredicted, monthTint, shapeOrigin)
                   // User-pickable colors (BLOOM-0022) — inline styles replace
                   // the old fixed Tailwind color utilities.
                   const fillStyle = shape
                     ? {}
-                    : cellFillStyle(null, isFertile, isPredicted, isSafe, monthTint, calStyle)
+                    : cellFillStyle(null, isFertile, isPredicted, monthTint, calStyle)
                   if (!cell.inMonth) cls += ' hover:bg-rose-50'
                   if (editHandle) cls += ' cursor-grab ring-2 ring-white/80'
                   // Selected ring: ONE marker geometry for every selected
@@ -872,15 +872,11 @@ export default function Calendar({
                           style={{
                             backgroundColor: shapeOrigin === 'fertile'
                               ? calStyle.fertile
-                              : shapeOrigin === 'safe'
-                                ? calStyle.safe
-                                : calStyle.period,
+                              : calStyle.period,
                             ...cellHighlightStyle(shape),
                             ...(shapeOrigin === 'fertile'
                               ? { color: darken(calStyle.fertile, 0.42) }
-                              : shapeOrigin === 'safe'
-                                ? { color: darken(calStyle.safe, 0.35) }
-                                : {}),
+                              : {}),
                           }}
                           className={`pointer-events-none ${cellHighlightClass(shape, shapeOrigin)}`}
                         />

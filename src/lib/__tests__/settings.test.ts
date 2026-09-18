@@ -15,43 +15,39 @@ describe('sanitizeSettings', () => {
   })
 
   it('passes valid values through unchanged', () => {
-    expect(sanitizeSettings({ cycleLength: 32, periodLength: 4, showSafeDays: false })).toEqual({
+    expect(sanitizeSettings({ cycleLength: 32, periodLength: 4 })).toEqual({
       ...DEFAULT_SETTINGS,
       cycleLength: 32,
       periodLength: 4,
-      showSafeDays: false,
     })
-    expect(sanitizeSettings({ cycleLength: 28, periodLength: 5, showSafeDays: true })).toEqual(DEFAULT_SETTINGS)
+    expect(sanitizeSettings({ cycleLength: 28, periodLength: 5 })).toEqual(DEFAULT_SETTINGS)
   })
 
   it('clamps values below the minimum', () => {
     expect(
-      sanitizeSettings({ cycleLength: SETTINGS_LIMITS.cycleLength.min - 1, periodLength: 0, showSafeDays: false }),
+      sanitizeSettings({ cycleLength: SETTINGS_LIMITS.cycleLength.min - 1, periodLength: 0 }),
     ).toEqual({
       ...DEFAULT_SETTINGS,
       cycleLength: SETTINGS_LIMITS.cycleLength.min,
       periodLength: SETTINGS_LIMITS.periodLength.min,
-      showSafeDays: false,
     })
   })
 
   it('clamps values above the maximum', () => {
     expect(
-      sanitizeSettings({ cycleLength: 999, periodLength: 40, showSafeDays: true }),
+      sanitizeSettings({ cycleLength: 999, periodLength: 40 }),
     ).toEqual({
       ...DEFAULT_SETTINGS,
       cycleLength: SETTINGS_LIMITS.cycleLength.max,
       periodLength: SETTINGS_LIMITS.periodLength.max,
-      showSafeDays: true,
     })
   })
 
   it('rounds fractional input', () => {
-    expect(sanitizeSettings({ cycleLength: 28.6, periodLength: 4.2, showSafeDays: false })).toEqual({
+    expect(sanitizeSettings({ cycleLength: 28.6, periodLength: 4.2 })).toEqual({
       ...DEFAULT_SETTINGS,
       cycleLength: 29,
       periodLength: 4,
-      showSafeDays: false,
     })
   })
 
@@ -59,13 +55,7 @@ describe('sanitizeSettings', () => {
     // Corrupted blob shape — as a malformed localStorage payload would produce.
     const garbage = JSON.parse('{"cycleLength":"28","periodLength":null,"extra":true}')
     expect(sanitizeSettings(garbage)).toEqual(DEFAULT_SETTINGS)
-    expect(sanitizeSettings({ cycleLength: Infinity, periodLength: NaN, showSafeDays: 'yes' as unknown as boolean })).toEqual(DEFAULT_SETTINGS)
-  })
-
-  it('defaults showSafeDays when missing or non-boolean', () => {
-    expect(sanitizeSettings({ cycleLength: 28, periodLength: 5 }).showSafeDays).toBe(true)
-    expect(sanitizeSettings({ cycleLength: 28, periodLength: 5, showSafeDays: undefined }).showSafeDays).toBe(true)
-    expect(sanitizeSettings({ cycleLength: 28, periodLength: 5, showSafeDays: 1 as unknown as boolean }).showSafeDays).toBe(true)
+    expect(sanitizeSettings({ cycleLength: Infinity, periodLength: NaN })).toEqual(DEFAULT_SETTINGS)
   })
 
   it('defaults and preserves Sunday-first calendar setting', () => {
@@ -105,11 +95,11 @@ describe('sanitizeCalendarStyle', () => {
   })
 
   it('per-field fallback on garbage, partial objects keep remaining defaults', () => {
-    expect(sanitizeCalendarStyle({ period: 'rose', safe: '#00ff00' })).toEqual({
+    expect(sanitizeCalendarStyle({ period: 'rose' })).toEqual({
       ...DEFAULT_CALENDAR_STYLE,
-      safe: '#00ff00',
+
     })
-    expect(sanitizeCalendarStyle({ period: '#12345', safe: '#00ff00' }).period).toBe(DEFAULT_CALENDAR_STYLE.period)
+    expect(sanitizeCalendarStyle({ period: '#12345' }).period).toBe(DEFAULT_CALENDAR_STYLE.period)
     expect(sanitizeCalendarStyle({ period: 42 as unknown as string }).period).toBe(DEFAULT_CALENDAR_STYLE.period)
   })
 
@@ -130,7 +120,7 @@ describe('sanitizeCalendarStyle', () => {
         predicted: DEFAULT_CALENDAR_STYLE.predicted,
         fertile: DEFAULT_CALENDAR_STYLE.fertile,
         ovulation: DEFAULT_CALENDAR_STYLE.ovulation,
-        safe: DEFAULT_CALENDAR_STYLE.safe,
+
       }),
     ).toEqual({
       ...DEFAULT_CALENDAR_STYLE,
@@ -141,6 +131,12 @@ describe('sanitizeCalendarStyle', () => {
   it('survives the full settings sanitize path (legacy blob → defaults)', () => {
     const legacy = JSON.parse('{"cycleLength":"28","periodLength":null}')
     expect(sanitizeSettings(legacy).style).toEqual(DEFAULT_CALENDAR_STYLE)
+  })
+
+  it('uses gray for predicted-period luteal ring days', () => {
+    expect(DEFAULT_CALENDAR_STYLE.ringLuteal).toBe(DEFAULT_CALENDAR_STYLE.ringFollicular)
+    expect(DEFAULT_CALENDAR_STYLE.ringLuteal).toBe('#e5e7eb')
+    expect(sanitizeCalendarStyle({ ringLuteal: '#8fae8b' }).ringLuteal).toBe('#e5e7eb')
   })
 
   it('uses light blue for fertile and ovulation-day calendar backgrounds', () => {

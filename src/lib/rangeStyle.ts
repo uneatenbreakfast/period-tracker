@@ -78,15 +78,13 @@ export function monthScoopClass(
 
 export function cellHighlightClass(
   shape: DayShape,
-  shapeOrigin?: 'period' | 'fertile' | 'predicted' | 'safe',
+  shapeOrigin?: 'period' | 'fertile' | 'predicted',
 ): string {
   // Keep only vertical inset. Connected days must touch side-to-side so the
   // range reads as one continuous strip across adjacent cells.
   // Safe strips use explicit top/bottom offsets so their inset cannot be lost
   // when combined with calendar cell layout classes.
-  const inset = shapeOrigin === 'safe'
-    ? 'absolute top-[10px] bottom-[10px]'
-    : 'absolute inset-y-[8px]'
+  const inset = 'absolute inset-y-[8px]'
   const geometry = shape === 'single'
     ? `${inset} left-[10px] right-[10px] rounded-full`
     : shape === 'start'
@@ -146,19 +144,18 @@ export function cellFillClass(
   shape: DayShape | null,
   fertile: boolean,
   predicted: boolean,
-  safe: boolean,
   monthTint: boolean,
-  shapeOrigin?: 'period' | 'fertile' | 'predicted' | 'safe',
+  shapeOrigin?: 'period' | 'fertile' | 'predicted',
 ): string {
   if (shape) {
     if (shapeOrigin === 'fertile') return 'font-semibold'
-    if (shapeOrigin === 'safe') return 'font-semibold'
+
     if (shapeOrigin === 'predicted') return 'font-semibold'
     // Period shape (or drag preview) — white text on the color fill.
     return monthTint ? 'font-bold text-white' : 'font-bold text-white'
   }
   if (fertile) return 'font-semibold'
-  if (safe) return 'font-semibold'
+
   if (predicted) return ''
   return ''
 }
@@ -179,14 +176,13 @@ export function cellFillStyle(
   shape: DayShape | null,
   fertile: boolean,
   predicted: boolean,
-  safe: boolean,
   _monthTint: boolean,
   style: CalendarStyle,
-  shapeOrigin?: 'period' | 'fertile' | 'predicted' | 'safe',
+  shapeOrigin?: 'period' | 'fertile' | 'predicted',
 ): CellFillStyle {
   if (shape) {
     if (shapeOrigin === 'fertile') return { backgroundColor: style.fertile, color: darken(style.fertile, 0.42) }
-    if (shapeOrigin === 'safe') return { backgroundColor: style.safe, color: darken(style.safe, 0.35) }
+
     if (shapeOrigin === 'predicted') {
       return {
         backgroundColor: desaturate(style.period, 0.35),
@@ -197,7 +193,7 @@ export function cellFillStyle(
     return _monthTint ? {} : { backgroundColor: style.period }
   }
   if (fertile) return { backgroundColor: style.fertile, color: darken(style.fertile, 0.42) }
-  if (safe) return { backgroundColor: style.safe, color: darken(style.safe, 0.35) }
+
   if (predicted) {
     return {
       backgroundColor: desaturate(style.period, 0.35),
@@ -227,15 +223,14 @@ export const SELECTION_RING_PLAIN = '#e89db9' // rose-300 — matches predicted 
 
 export function selectionRingColor(
   shape: DayShape | null,
-  shapeOrigin: 'period' | 'fertile' | 'predicted' | 'safe' | undefined,
+  shapeOrigin: 'period' | 'fertile' | 'predicted' | undefined,
   style: CalendarStyle,
 ): string {
   const fill = !shape
     ? null
     : shapeOrigin === 'fertile'
       ? style.fertile
-      : shapeOrigin === 'safe'
-        ? style.safe
+
         : shapeOrigin === 'predicted'
           ? null
           : style.period // committed period, or drag preview (origin undefined)

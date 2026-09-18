@@ -515,7 +515,6 @@ describe('custom settings defaults (BLOOM-0002)', () => {
       ...DEFAULT_SETTINGS,
       cycleLength: 32,
       periodLength: 4,
-      showSafeDays: false,
     })
     expect(p.avgCycleLength).toBe(32)
     expect(p.nextPeriodStart).toBe(addDays('2026-01-03', 32))
@@ -526,7 +525,6 @@ describe('custom settings defaults (BLOOM-0002)', () => {
       ...DEFAULT_SETTINGS,
       cycleLength: 30,
       periodLength: 4,
-      showSafeDays: false,
     })
     expect(rows[0].cycleLength).toBe(30)
     expect(rows[0].nextStart).toBe('2026-02-02') // 01-03 + 30
@@ -538,7 +536,6 @@ describe('custom settings defaults (BLOOM-0002)', () => {
       ...DEFAULT_SETTINGS,
       cycleLength: 30,
       periodLength: 4,
-      showSafeDays: false,
     })!
     expect(info.cycleLength).toBe(30)
     expect(info.dayInCycle).toBe(7)
@@ -549,7 +546,7 @@ describe('custom settings defaults (BLOOM-0002)', () => {
       '2026-01-03', '2026-01-05',
       '2026-02-02', '2026-02-04', // +30
     ].map((d) => day(d))
-    const p = predictNext(entries, { ...DEFAULT_SETTINGS, cycleLength: 40, periodLength: 4, showSafeDays: false })
+    const p = predictNext(entries, { ...DEFAULT_SETTINGS, cycleLength: 40, periodLength: 4 })
     expect(p.avgCycleLength).toBe(30)
     expect(p.nextPeriodStart).toBe(addDays('2026-02-02', 30))
   })
@@ -749,7 +746,7 @@ describe('forecastWindow (infinite future predictions)', () => {
     const f = forecastWindow([], undefined, '2026-01-01', '2027-12-31')
     expect(f.predictedDays).toEqual([])
     expect(f.fertileDays).toEqual([])
-    expect(f.safeDays).toEqual([])
+
     expect(f.ovulationDays).toEqual([])
   })
 
@@ -772,9 +769,7 @@ describe('forecastWindow (infinite future predictions)', () => {
     ])
     expect(f.ovulationDays).toEqual(['2026-01-17', '2026-02-14', '2026-03-14'])
     expect(f.fertileDays[0]).toBe('2026-01-12') // ovu − 5 (first cycle)
-    // Safe: after fertile end (Jan 18) up to next period start (Jan 31).
-    expect(f.safeDays[0]).toBe('2026-01-19')
-    expect(f.safeDays.at(-1)).toBe('2026-03-27')
+
   })
 
   it('walks forward one cycle per avg length into the far future', () => {
@@ -803,8 +798,7 @@ describe('forecastWindow (infinite future predictions)', () => {
     const f = forecastWindow(entries, undefined, '2026-09-01', '2026-10-31')
 
     expect(f.predictedDays.slice(0, 2)).toEqual(['2026-10-01', '2026-10-02'])
-    expect(f.safeDays.includes('2026-09-30')).toBe(true)
-    expect(f.safeDays.includes('2026-10-01')).toBe(false)
+
   })
 
   it('period span uses the average logged period length (not default)', () => {

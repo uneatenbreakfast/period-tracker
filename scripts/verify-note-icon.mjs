@@ -18,7 +18,7 @@ const snap = {
     { date: localISO(addDays(today, -2)), flow: 'medium', symptoms: [], notes: '' },
     { date: localISO(addDays(today, 2)), symptoms: [], notes: 'Felt tired' }, // no flow → unshaped cell, same row as today
   ],
-  settings: { cycleLength: 28, periodLength: 5, showSafeDays: true },
+  settings: { cycleLength: 28, periodLength: 5 },
   updatedAt: new Date().toISOString(),
 }
 

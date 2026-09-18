@@ -6,20 +6,20 @@ export const DEFAULT_CALENDAR_STYLE: CalendarStyle = {
   predicted: '#e89db9', // rose-300 (dashed outline)
   fertile: '#99d6f2', // light blue (calendar fertile/ovulation-day background)
   ovulation: '#9ca3af', // gray-400
-  safe: '#e3eddd', // sage-100
+
   monthTint: '#eff0f2', // light gray wash behind alternating months
   trendFertile: '#99d6f2', // Fitbit fertile-window blue (trends bars)
   trendOvulation: '#4bb5e5', // marker circle on cycle bars (reference blue)
   ringFollicular: '#e5e7eb', // gray-200
   ringOvulation: '#f4a88e', // peach-400
-  ringLuteal: '#8fae8b', // sage-400
+  ringLuteal: '#e5e7eb', // gray-200 — predicted/safe days match follicular ring track
 }
 
 /** Fitbit-style defaults until the user customizes them (BLOOM-0002). */
 export const DEFAULT_SETTINGS: Settings = {
   cycleLength: 28,
   periodLength: 5,
-  showSafeDays: true,
+
   weekStartsSunday: true,
   style: { ...DEFAULT_CALENDAR_STYLE },
 }
@@ -50,7 +50,7 @@ export function sanitizeCalendarStyle(raw: Partial<CalendarStyle> | null | undef
     'predicted',
     'fertile',
     'ovulation',
-    'safe',
+
     'monthTint',
     'trendFertile',
     'trendOvulation',
@@ -62,7 +62,8 @@ export function sanitizeCalendarStyle(raw: Partial<CalendarStyle> | null | undef
     // Migrate old colored/default tints to the shipped neutral gray.
     const LEGACY_MONTH_TINTS = ['#e0d6f2', '#dfe3e8', '#eef0f2', '#8ac9e6', '#5bbce8']
     const isLegacyTint = key === 'monthTint' && typeof v === 'string' && LEGACY_MONTH_TINTS.includes(v.toLowerCase())
-    if (typeof v === 'string' && HEX_RE.test(v) && !isLegacyTint) {
+    const isLegacyGreenPredictedRing = key === 'ringLuteal' && typeof v === 'string' && v.toLowerCase() === '#8fae8b'
+    if (typeof v === 'string' && HEX_RE.test(v) && !isLegacyTint && !isLegacyGreenPredictedRing) {
       out[key] = v.length === 4 ? expandHex(v.toLowerCase()) : v.toLowerCase()
     }
   }
@@ -94,7 +95,7 @@ export function sanitizeSettings(raw: Partial<Settings> | null | undefined): Set
       SETTINGS_LIMITS.periodLength.max,
       DEFAULT_SETTINGS.periodLength,
     ),
-    showSafeDays: typeof raw?.showSafeDays === 'boolean' ? raw.showSafeDays : DEFAULT_SETTINGS.showSafeDays,
+
     weekStartsSunday: typeof raw?.weekStartsSunday === 'boolean' ? raw.weekStartsSunday : DEFAULT_SETTINGS.weekStartsSunday,
     style: sanitizeCalendarStyle(raw?.style),
   }

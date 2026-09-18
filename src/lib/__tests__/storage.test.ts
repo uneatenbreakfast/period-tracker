@@ -62,20 +62,20 @@ describe('snapshot lifecycle', () => {
 
   it('parseSnapshot keeps valid custom settings, clamps garbage', () => {
     const good = parseSnapshot(
-      JSON.stringify({ version: 1, entries: [], settings: { cycleLength: 32, periodLength: 4, showSafeDays: false } }),
+      JSON.stringify({ version: 1, entries: [], settings: { cycleLength: 32, periodLength: 4 } }),
     )
-    expect(good?.settings).toEqual({ ...DEFAULT_SETTINGS, cycleLength: 32, periodLength: 4, showSafeDays: false })
+    expect(good?.settings).toEqual({ ...DEFAULT_SETTINGS, cycleLength: 32, periodLength: 4 })
     const bad = parseSnapshot(
       JSON.stringify({ version: 1, entries: [], settings: { cycleLength: 999, periodLength: -2 } }),
     )
-    expect(bad?.settings).toEqual({ ...DEFAULT_SETTINGS, cycleLength: 60, periodLength: 1 }) // clamped to limits, showSafeDays + style defaulted
+    expect(bad?.settings).toEqual({ ...DEFAULT_SETTINGS, cycleLength: 60, periodLength: 1 }) // clamped to limits, style defaulted
   })
 
   it('custom settings survive the save → load round-trip', () => {
     const storage = memoryStorage()
-    const s = { ...createEmptySnapshot(), settings: { ...DEFAULT_SETTINGS, cycleLength: 34, periodLength: 6, showSafeDays: false } }
+    const s = { ...createEmptySnapshot(), settings: { ...DEFAULT_SETTINGS, cycleLength: 34, periodLength: 6 } }
     saveSnapshot(s, storage)
-    expect(loadSnapshot(storage).settings).toEqual({ ...DEFAULT_SETTINGS, cycleLength: 34, periodLength: 6, showSafeDays: false })
+    expect(loadSnapshot(storage).settings).toEqual({ ...DEFAULT_SETTINGS, cycleLength: 34, periodLength: 6 })
   })
 
   it('load with corrupted JSON → empty snapshot', () => {

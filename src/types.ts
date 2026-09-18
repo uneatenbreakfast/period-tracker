@@ -18,8 +18,7 @@ export interface CalendarStyle {
   fertile: string
   /** Ovulation day dot. */
   ovulation: string
-  /** Safe days fill. */
-  safe: string
+
   /** Calendar month background tint (even months in the continuous window). */
   monthTint: string
   /** Trend bar: fertile window segment. */
@@ -40,8 +39,7 @@ export interface Settings {
   cycleLength: number
   /** Fallback period length (days): used when no cycle data exists. */
   periodLength: number
-  /** Show safe days (post-fertile luteal phase) on the calendar. */
-  showSafeDays: boolean
+
   /** Start calendar weeks on Sunday when enabled; Monday otherwise. */
   weekStartsSunday: boolean
   /** Calendar + legend colors (BLOOM-0022). */
