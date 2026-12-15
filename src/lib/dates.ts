@@ -138,5 +138,14 @@ export const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ] as const
 
+/** Short heading for a calendar month cell. January carries the year
+ *  ("JAN 2026") so a continuous multi-year strip shows where the year turns. */
+export function monthHeadingLabel(month: number, year: number): string {
+  const name = MONTH_NAMES[month - 1]
+  if (!name) return ''
+  const short = name.slice(0, 3)
+  return month === 1 ? `${short} ${year}` : short
+}
+
 export const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const
 export const SUNDAY_FIRST_WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const

@@ -121,6 +121,19 @@ describe('calendar ovulation marker', () => {
     expect(source).not.toContain('relative z-10 flex flex-col items-center justify-center gap-0.5')
   })
 
+  it('shows the year after the January month heading', () => {
+    expect(source).toContain(
+      '{monthHeadingLabel(Number(cell.iso.slice(5, 7)), Number(cell.iso.slice(0, 4)))}'
+    )
+    expect(source).not.toContain('{MONTH_NAMES[Number(cell.iso.slice(5, 7)) - 1].slice(0, 3)}')
+  })
+
+  it('keeps the month heading on one line', () => {
+    expect(source).toContain(
+      'text-[9px] font-extrabold uppercase leading-none tracking-wide text-gray-800 whitespace-nowrap'
+    )
+  })
+
   it('keeps pink dotted borders for predicted calendar days without black borders', () => {
     expect(rangeStyleSource).toContain('border-dashed')
     expect(source).toContain('borderColor: calStyle.predicted')
