@@ -7,6 +7,7 @@ import {
   loadNewerMonths,
   loadOlderMonths,
   MONTH_NAMES,
+  monthHeadingLabel,
   fromISODate,
   todayISO,
   WEEKDAY_LABELS,
@@ -905,8 +906,8 @@ export default function Calendar({
                         <span>{Number(cell.iso.slice(8))}</span>
                       </span>
                       {isMonthStart && (
-                        <span className={`pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 text-[9px] font-extrabold uppercase leading-none tracking-wide text-gray-800 ${edit ? 'border-l-2 border-rose-400 pl-0.5' : ''}`}>
-                          {MONTH_NAMES[Number(cell.iso.slice(5, 7)) - 1].slice(0, 3)}
+                        <span className={`pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 text-[9px] font-extrabold uppercase leading-none tracking-wide text-gray-800 whitespace-nowrap ${edit ? 'border-l-2 border-rose-400 pl-0.5' : ''}`}>
+                          {monthHeadingLabel(Number(cell.iso.slice(5, 7)), Number(cell.iso.slice(0, 4)))}
                         </span>
                       )}
                       {isToday && (

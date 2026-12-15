@@ -15,11 +15,19 @@ import {
   LOAD_STEP,
   isValidISO,
   monthList,
+  monthHeadingLabel,
   toISODate,
   todayISO,
 } from '../dates'
 
 describe('ISO helpers', () => {
+  it('monthHeadingLabel adds the year only after January', () => {
+    expect(monthHeadingLabel(1, 2026)).toBe('Jan 2026')
+    expect(monthHeadingLabel(1, 2027)).toBe('Jan 2027')
+    expect(monthHeadingLabel(2, 2026)).toBe('Feb')
+    expect(monthHeadingLabel(12, 2026)).toBe('Dec')
+  })
+
   it('toISODate → fromISODate round-trips (summer + winter)', () => {
     expect(toISODate(fromISODate('2026-07-15'))).toBe('2026-07-15')
     expect(toISODate(fromISODate('2026-01-01'))).toBe('2026-01-01')
