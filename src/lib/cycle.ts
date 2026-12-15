@@ -263,8 +263,8 @@ export function predictNext(entries: DayEntry[], settings?: Settings): Predictio
 /**
  * Continuous, window-wide future forecast: for every predicted cycle whose
  * start falls within [fromISO, toISO], mark the predicted period days, the
- * fertile window, the ovulation day, and the safe (luteal) days — exactly the
- * same math as the single-cycle `predictNext`, walked forward start-of-cycle
+ * fertile window, and the ovulation day — exactly the same math as the
+ * single-cycle `predictNext`, walked forward start-of-cycle
  * by average-cycle-length so the calendar can render predictions for any
  * number of months into the future. Empty when no period has ever been logged
  * (no anchor to project from). Each set is returned as an ascending ISO array.

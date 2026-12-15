@@ -99,7 +99,7 @@ export default function Calendar({
   // ONE flowing week strip across the whole month window — weeks span month
   // boundaries (a month ending Tue 31 continues same-row into Wed 1).
   const weeks = useMemo(() => continuousGrid(months, snap.settings.weekStartsSunday), [months, snap.settings.weekStartsSunday])
-  // Window-wide future forecast: predicted/fertile/safe/ovulation days for
+  // Window-wide future forecast: predicted/fertile/ovulation days for
   // EVERY cycle whose predicted start falls within the currently loaded month
   // window — not just the single next cycle. Recomputes as new future months
   // are appended by growFuture, keeping predictions continuous and infinite.
@@ -693,7 +693,7 @@ export default function Calendar({
                   const isOvulation = ovulationSet.has(cell.iso)
 
                   // Calculate shapes for all range types (connected-strip look).
-                  // Priority: period > fertile > predicted > safe. Edit mode
+                  // Priority: period > fertile > predicted. Edit mode
                   // replaces the committed run with the edited bounds.
                   const fertileShape = isFertile ? runShape(cell.iso, (iso) => fertileAll.has(iso)) : null
                   const predictedShape = isPredicted ? runShape(cell.iso, (iso) => predictedSet.has(iso)) : null
@@ -712,8 +712,8 @@ export default function Calendar({
                     : predictedShape ? 'predicted'
 
                     : undefined
-                  // Range overlays use same inset geometry for period, fertile,
-                  // safe, predicted strips. Predicted keeps dashed outline.
+                  // Range overlays use same inset geometry for period, fertile
+                  // and predicted strips. Predicted keeps dashed outline.
                   const isToday = cell.iso === today
                   const isSelected = cell.iso === selectedDate
                   // Superscript month tag on the 1st of every month (e.g. “AUG 1”
@@ -735,7 +735,7 @@ export default function Calendar({
                     'flex aspect-square select-none items-center justify-center text-sm transition-colors touch-none'
                   cls += ' ' + cellLayoutClass(shape)
                   if (!cell.inMonth) cls += ' opacity-15 text-ink-soft/40'
-                  // Fill: shapes paint rose/gray/sage depending on range;
+                  // Fill: shapes paint rose/blue/gray depending on range;
                   // unshaped cells stay transparent so the tint segments show.
                   cls += ' ' + cellFillClass(shape, isFertile, isPredicted, monthTint, shapeOrigin)
                   // User-pickable colors (BLOOM-0022) — inline styles replace
@@ -748,7 +748,7 @@ export default function Calendar({
                   // Selected ring: ONE marker geometry for every selected
                   // day — a fixed 32px inner circle around the day number —
                   // so selection reads the same whatever the cell holds.
-                  // Cells on a solid fill (period/fertile/safe runs, drag
+                  // Cells on a solid fill (period/fertile runs, drag
                   // preview) draw an INVERTED shade that contrasts with that
                   // fill; plain and dashed-predicted cells draw the static
                   // rose shade. (A full-cell box outline can't mark strip

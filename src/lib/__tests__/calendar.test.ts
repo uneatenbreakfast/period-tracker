@@ -66,6 +66,17 @@ describe('calendar ovulation marker', () => {
     expect(source).not.toContain('showLegend')
   })
 
+  it('the infinite-future diagnostic probes only markup the calendar still renders', () => {
+    const diag = fs.readFileSync(path.resolve(__dirname, '../../../verify-inf-future.cjs'), 'utf8')
+    // No legend exists, so a legend probe would report a permanent false state.
+    expect(diag).not.toContain('data-legend')
+    expect(diag).not.toContain('results.legend')
+    // Predicted days draw the dashed outline on the inset strip span, not on the
+    // day button, so the count must read the descendant.
+    expect(diag).toContain("b.querySelector('.border-dashed')")
+    expect(diag).not.toContain("b.className.includes('border-dashed')")
+  })
+
   it('shows current day of cycle below the calendar grid', () => {
     expect(source).toContain("import { cycleDayLabel, forecastWindow, historicalEstimates } from '../lib/cycle'")
     expect(source).toContain('data-testid="calendar-cycle-day"')

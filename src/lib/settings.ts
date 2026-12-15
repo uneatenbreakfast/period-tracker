@@ -12,14 +12,13 @@ export const DEFAULT_CALENDAR_STYLE: CalendarStyle = {
   trendOvulation: '#4bb5e5', // marker circle on cycle bars (reference blue)
   ringFollicular: '#e5e7eb', // gray-200
   ringOvulation: '#f4a88e', // peach-400
-  ringLuteal: '#e5e7eb', // gray-200 — predicted/safe days match follicular ring track
+  ringLuteal: '#e5e7eb', // gray-200 — predicted-period ring days match follicular track
 }
 
 /** Fitbit-style defaults until the user customizes them (BLOOM-0002). */
 export const DEFAULT_SETTINGS: Settings = {
   cycleLength: 28,
   periodLength: 5,
-
   weekStartsSunday: true,
   style: { ...DEFAULT_CALENDAR_STYLE },
 }
@@ -50,7 +49,6 @@ export function sanitizeCalendarStyle(raw: Partial<CalendarStyle> | null | undef
     'predicted',
     'fertile',
     'ovulation',
-
     'monthTint',
     'trendFertile',
     'trendOvulation',
@@ -95,7 +93,6 @@ export function sanitizeSettings(raw: Partial<Settings> | null | undefined): Set
       SETTINGS_LIMITS.periodLength.max,
       DEFAULT_SETTINGS.periodLength,
     ),
-
     weekStartsSunday: typeof raw?.weekStartsSunday === 'boolean' ? raw.weekStartsSunday : DEFAULT_SETTINGS.weekStartsSunday,
     style: sanitizeCalendarStyle(raw?.style),
   }

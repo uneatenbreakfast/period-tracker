@@ -144,7 +144,7 @@ const setColor = async (key, hex) => {
     trendOvulation: '#4bb5e5',
     ringFollicular: '#e5e7eb',
     ringOvulation: '#f4a88e',
-    ringLuteal: '#8fae8b',
+    ringLuteal: '#e5e7eb',
   };
   for (const key of Object.keys(DEFAULTS)) {
     const bg = await swatchBg(`settings-style-${key}`);

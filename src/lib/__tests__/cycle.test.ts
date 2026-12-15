@@ -793,7 +793,7 @@ describe('forecastWindow (infinite future predictions)', () => {
     expect(f.predictedDays[0]).toBe('2026-04-25')
   })
 
-  it('safe range ends on September 30 before an October 1 predicted period', () => {
+  it('predicted days start at the next cycle boundary before October 1', () => {
     const entries = ['2026-08-06', '2026-08-07', '2026-09-03', '2026-09-04'].map((d) => day(d))
     const f = forecastWindow(entries, undefined, '2026-09-01', '2026-10-31')
 

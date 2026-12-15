@@ -40,9 +40,9 @@ describe('mixHex / darken / lighten', () => {
     expect(lighten('#000000', 1)).toBe('#ffffff')
   })
 
-  it('matches the shipped sage text derivation', () => {
-    // sage-100 #e3eddd darken 0.35 ≈ the old sage-400 #8fae8b
-    expect(darken('#e3eddd', 0.35)).toBe('#949a90')
+  it('matches the shipped fertile text derivation', () => {
+    // fertile blue #99d6f2 darken 0.35 keeps the hue readable on the fill
+    expect(darken('#99d6f2', 0.35)).toBe('#638b9d')
   })
 })
 
@@ -55,8 +55,8 @@ describe('contrastRing', () => {
   it('darkened fill shade on light fills', () => {
     // gray-200 fill → darken 0.62
     expect(contrastRing('#e5e7eb')).toBe('#575859')
-    // sage-100 fill → darken 0.62
-    expect(contrastRing('#e3eddd')).toBe('#565a54')
+    // fertile blue fill → darken 0.62
+    expect(contrastRing('#99d6f2')).toBe('#3a515c')
     // pure white → mid-gray
     expect(contrastRing('#ffffff')).toBe('#616161')
   })
@@ -101,9 +101,9 @@ describe('hexToHsv / hsvToHex', () => {
     // orange/peach — r > g > b
     expect(hexToHsv('#f4a88e').h).toBeGreaterThan(10)
     expect(hexToHsv('#f4a88e').h).toBeLessThan(40)
-    // sage — green-ish (g dominant)
-    expect(hexToHsv('#8fae8b').h).toBeGreaterThan(100)
-    expect(hexToHsv('#8fae8b').h).toBeLessThan(140)
+    // fertile blue — cyan-blue (b dominant)
+    expect(hexToHsv('#99d6f2').h).toBeGreaterThan(190)
+    expect(hexToHsv('#99d6f2').h).toBeLessThan(215)
   })
 
   it('round-trips hsvToHex for a range of hue steps', () => {

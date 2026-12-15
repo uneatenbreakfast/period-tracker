@@ -83,7 +83,6 @@ const STYLE_GROUPS: StyleGroup[] = [
       { key: 'predicted', label: 'Predicted', hint: 'Dashed outline for the predicted period' },
       { key: 'fertile', label: 'Fertile', hint: 'Fertile window days' },
       { key: 'ovulation', label: 'Ovulation', hint: 'Ovulation day dot' },
-
     ],
   },
   {
@@ -169,7 +168,6 @@ export default function SettingsCard({ settings, onChange, onExport, onImport, o
           testId="settings-period-length"
           onChange={(periodLength) => onChange({ ...settings, periodLength })}
         />
-
         <div className="flex items-center justify-between gap-3 rounded-2xl bg-cream px-4 py-3" data-testid="settings-week-start">
           <div className="min-w-0">
             <p className="text-sm font-bold text-ink">Week starts on Sunday</p>
@@ -210,7 +208,7 @@ export default function SettingsCard({ settings, onChange, onExport, onImport, o
           </div>
         ))}
         <p className="text-[11px] font-semibold text-ink-soft/70">
-          Defaults: Bloom&apos;s pastel rose · gray · peach · sage palette.
+          Defaults: Bloom&apos;s pastel rose · blue · peach · gray palette.
         </p>
       </div>
       <div className="mt-5 flex flex-col gap-2 border-t border-rose-100 pt-4">

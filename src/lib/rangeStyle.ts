@@ -82,7 +82,7 @@ export function cellHighlightClass(
 ): string {
   // Keep only vertical inset. Connected days must touch side-to-side so the
   // range reads as one continuous strip across adjacent cells.
-  // Safe strips use explicit top/bottom offsets so their inset cannot be lost
+  // Range strips use explicit top/bottom offsets so their inset cannot be lost
   // when combined with calendar cell layout classes.
   const inset = 'absolute inset-y-[8px]'
   const geometry = shape === 'single'
@@ -163,7 +163,7 @@ export function cellFillClass(
 /**
  * Inline color styles for a day cell — the user-pickable CalendarStyle
  * (BLOOM-0022) replaces the old hard-coded Tailwind color utilities.
- * Derived shades: fertile/safe text = darken(fill), ovulation ring handled
+ * Derived shades: fertile text = darken(fill), ovulation ring handled
  * in Calendar (needs a lighter ring + dot pair).
  */
 export interface CellFillStyle {
@@ -214,7 +214,7 @@ export function ovulationRing(style: CalendarStyle): string {
  * SAME fixed-size inner circle (Calendar renders it once) — only the shade
  * varies. Cells with no solid fill (plain days, dashed predicted cells) get
  * the static light rose; cells on a solid user-pickable fill (period /
- * fertile / safe runs, drag preview) INVERT relative to that fill so the
+ * fertile runs, drag preview) INVERT relative to that fill so the
  * ring never disappears into the highlight. Never null: a marker must exist
  * on every selected cell, at the same geometry, so selection reads
  * consistently whatever the cell holds.

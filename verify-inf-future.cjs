@@ -23,7 +23,7 @@ const isoAdd = (iso, n) => {
   for (const s of starts) {
     for (let i = 0; i < 5; i++) entries.push({ date: isoAdd(s, i), flow: 'medium', symptoms: [] });
   }
-  const snap = { version: 1, entries, settings: { cycleLength: 28, periodLength: 5, showSafeDays: true, style: {} }, updatedAt: today };
+  const snap = { version: 1, entries, settings: { cycleLength: 28, periodLength: 5, style: {} }, updatedAt: today };
   const key = 'bloom.snapshot.v1';
 
   await page.goto(BASE, { waitUntil: 'networkidle0' });
@@ -32,12 +32,6 @@ const isoAdd = (iso, n) => {
   await page.waitForTimeout(600);
 
   const results = {};
-  results.legend = await page.evaluate(() => ({
-    predicted: !!document.querySelector('[data-legend="predicted"]'),
-    fertile: !!document.querySelector('[data-legend="fertile"]'),
-    ovulation: !!document.querySelector('[data-legend="ovulation"]'),
-    safe: !!document.querySelector('[data-legend="safe"]'),
-  }));
 
   // Count months initially.
   const months0 = await page.evaluate(() =>
@@ -45,9 +39,11 @@ const isoAdd = (iso, n) => {
   results.initialMonths = months0.length;
 
   // Dashed predicted cells present in the initial window (near-future month)?
+  // Predicted days draw their dashed outline on the inset strip span, so the
+  // class is on a child of the day button, not on the button itself.
   const nearPred = await page.evaluate(() => {
     const btns = [...document.querySelectorAll('[data-calendar-scroll] button[aria-label]')];
-    return btns.filter((b) => b.className.includes('border-dashed')).length;
+    return btns.filter((b) => !!b.querySelector('.border-dashed')).length;
   });
   results.nearFuturePredictedCells = nearPred;
 
@@ -80,7 +76,7 @@ const isoAdd = (iso, n) => {
       const aheadMonths = (d.getFullYear() - today.getFullYear()) * 12 + (d.getMonth() - today.getMonth());
       if (aheadMonths >= 6 && aheadMonths <= 14) {
         farTotal++;
-        if (b.className.includes('border-dashed')) farDashed++;
+        if (b.querySelector('.border-dashed')) farDashed++;
       }
     }
     return { farTotal, farDashed };
@@ -90,7 +86,7 @@ const isoAdd = (iso, n) => {
   // Also confirm some dashed predicted cells exist somewhere in the whole grid.
   const totalDashed = await page.evaluate(() =>
     [...document.querySelectorAll('[data-calendar-scroll] button[aria-label]')]
-      .filter((b) => b.className.includes('border-dashed')).length);
+      .filter((b) => !!b.querySelector('.border-dashed')).length);
   results.totalDashedCells = totalDashed;
 
   console.log(JSON.stringify(results, null, 2));

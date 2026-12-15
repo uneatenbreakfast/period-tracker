@@ -39,7 +39,6 @@ export interface Settings {
   cycleLength: number
   /** Fallback period length (days): used when no cycle data exists. */
   periodLength: number
-
   /** Start calendar weeks on Sunday when enabled; Monday otherwise. */
   weekStartsSunday: boolean
   /** Calendar + legend colors (BLOOM-0022). */
