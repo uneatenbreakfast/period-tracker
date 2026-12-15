@@ -4,7 +4,7 @@
 // Gestures that START inside the calendar component never navigate (the
 // calendar owns its touches: vertical scroll + long-press range drag).
 
-export const TABS = ['calendar', 'health', 'trends', 'settings'] as const
+export const TABS = ['summary', 'calendar', 'health', 'trends', 'settings'] as const
 export type Tab = (typeof TABS)[number]
 
 /** Minimum horizontal travel (px) for a swipe to count. */

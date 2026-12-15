@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   FOLLOW_MAX_PX,
   FOLLOW_SLOP_PX,
+  TABS,
   followOffset,
   nextTab,
   prevTab,
@@ -42,26 +45,72 @@ describe('swipeDirection', () => {
   })
 })
 
+describe('TABS order', () => {
+  it('summary is the first tab', () => {
+    expect(TABS[0]).toBe('summary')
+    expect(TABS).toEqual(['summary', 'calendar', 'health', 'trends', 'settings'])
+  })
+})
+
+describe('Summary tab render branch', () => {
+  const appSource = readFileSync(resolve(__dirname, '../../App.tsx'), 'utf8')
+
+  it('renders a summary-tab container for the summary tab, ahead of trends', () => {
+    const summaryAt = appSource.indexOf("tab === 'summary' ? (")
+    const trendsAt = appSource.indexOf("tab === 'trends' ? (")
+    expect(summaryAt).toBeGreaterThan(-1)
+    expect(trendsAt).toBeGreaterThan(summaryAt)
+
+    // Slice the summary branch up to the trends branch, so a misplaced
+    // data-testid or a deleted branch is caught by source shape.
+    const summaryBranch = appSource.slice(summaryAt, trendsAt)
+    expect(summaryBranch).toContain('data-testid="summary-tab"')
+    expect(summaryBranch).toContain('ref={setMainRef}')
+    expect(summaryBranch).not.toContain('<Calendar')
+    expect(summaryBranch).not.toContain('<TrendsCard')
+  })
+})
+
+describe('tab nav fits the max-w-md column', () => {
+  const appSource = readFileSync(resolve(__dirname, '../../App.tsx'), 'utf8')
+
+  it('lets every tab shrink to share the row at sm and wider', () => {
+    const navStart = appSource.indexOf('aria-label="Views"')
+    const navEnd = appSource.indexOf('</nav>', navStart)
+    expect(navStart).toBeGreaterThan(-1)
+    expect(navEnd).toBeGreaterThan(navStart)
+    const navBlock = appSource.slice(navStart, navEnd)
+
+    // 5 tabs at a fixed width overflow the 416px column; the buttons must be
+    // able to shrink, so a fixed `sm:flex-none` (the old 4-tab sizing) is a bug.
+    expect(navBlock).not.toContain('sm:flex-none')
+    expect(navBlock).toContain('flex-1')
+    expect(navBlock).toContain('min-w-0')
+  })
+})
+
 describe('nextTab / prevTab', () => {
   it('nextTab walks forward through the nav order', () => {
+    expect(nextTab('summary')).toBe('calendar')
     expect(nextTab('calendar')).toBe('health')
     expect(nextTab('health')).toBe('trends')
     expect(nextTab('trends')).toBe('settings')
   })
 
   it('nextTab wraps from the last tab to the first', () => {
-    expect(nextTab('settings')).toBe('calendar')
+    expect(nextTab('settings')).toBe('summary')
   })
 
   it('prevTab walks backward through the nav order', () => {
-    expect(prevTab('calendar')).toBe('settings')
+    expect(prevTab('summary')).toBe('settings')
+    expect(prevTab('calendar')).toBe('summary')
     expect(prevTab('health')).toBe('calendar')
     expect(prevTab('settings')).toBe('trends')
   })
 
   it('prevTab wraps from the first tab to the last', () => {
     expect(prevTab('settings')).toBe('trends')
-    expect(prevTab('calendar')).toBe('settings')
+    expect(prevTab('summary')).toBe('settings')
   })
 })
 
@@ -77,9 +126,9 @@ describe('tabDelta', () => {
     expect(tabDelta('settings', 'trends')).toBe(-1)
   })
 
-  it('maps wrap-around to the short way (settings → calendar = backward)', () => {
-    expect(tabDelta('settings', 'calendar')).toBe(-1)
-    expect(tabDelta('calendar', 'settings')).toBe(1)
+  it('maps wrap-around to the short way (settings → summary = backward)', () => {
+    expect(tabDelta('settings', 'summary')).toBe(-1)
+    expect(tabDelta('summary', 'settings')).toBe(1)
   })
 
   it('is 0 for the same tab', () => {

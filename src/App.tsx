@@ -11,6 +11,7 @@ import { predictNext } from './lib/cycle'
 import { DEFAULT_FLOW } from './lib/symptoms'
 import {
   FOLLOW_MAX_PX,
+  TABS,
   Tab,
   followOffset,
   nextTab,
@@ -409,17 +410,17 @@ export default function App() {
 
       <nav
         ref={navRef}
-        className={`relative flex gap-0.5 border-b border-rose-100 sm:gap-8 ${tab === 'calendar' ? 'mb-0' : 'mb-5'}`}
+        className={`relative flex gap-0.5 border-b border-rose-100 sm:gap-2 ${tab === 'calendar' ? 'mb-0' : 'mb-5'}`}
         aria-label="Views"
       >
-        {(['calendar', 'health', 'trends', 'settings'] as const).map((t) => (
+        {(TABS as readonly Tab[]).map((t) => (
           <button
             key={t}
             type="button"
             data-tab={t}
             data-active={tab === t ? 'true' : 'false'}
             onClick={() => switchTab(t)}
-            className={`tab-btn -mb-px flex-1 whitespace-nowrap border-b-2 pb-2.5 text-center text-[11px] font-extrabold uppercase tracking-wide sm:flex-none sm:text-sm sm:tracking-wider ${
+            className={`tab-btn -mb-px min-w-0 flex-1 whitespace-nowrap border-b-2 pb-2.5 text-center text-[11px] font-extrabold uppercase tracking-wide sm:text-xs sm:tracking-wide ${
               tab === t
                 ? 'border-transparent text-ink'
                 : 'border-transparent text-ink-soft hover:text-rose-500'
@@ -442,7 +443,13 @@ export default function App() {
         />
       </nav>
 
-      {tab === 'trends' ? (
+      {tab === 'summary' ? (
+        <main
+          ref={setMainRef}
+          data-testid="summary-tab"
+          className="flex flex-col gap-4"
+        />
+      ) : tab === 'trends' ? (
         <main ref={setMainRef} className="flex flex-col gap-4">
           <TrendsCard snap={snap} settings={snap.settings} />
         </main>
