@@ -38,6 +38,11 @@ import {
 
 const storage = createLocalStorageAdapter()
 
+// One geometry for the header cog / close button. Both states must use these,
+// so the red X can never grow or shrink against the cog it replaces.
+export const HEADER_ICON_BUTTON = 'h-9 w-9'
+export const HEADER_ICON_GLYPH = 'h-5 w-5'
+
 // Injected at build time by vite.config.ts define — build counter from VERSION.
 declare const __APP_VERSION__: number
 
@@ -50,6 +55,9 @@ export default function App() {
   const [formDate, setFormDate] = useState<string | null>(null)
   const [unsavedNotes, setUnsavedNotes] = useState<{ date: string; notes: string } | null>(null)
   const [tab, setTab] = useState<Tab>('calendar')
+  // Settings is a page, not a tab. The header cog opens it; the same button
+  // closes it and returns to the tab that was showing before.
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const now = new Date()
 
   // ── Tab-navigation motion (design-eng: glide, follow, settle) ──────────
@@ -70,7 +78,7 @@ export default function App() {
     const btn = nav.querySelector<HTMLElement>(`[data-tab="${tab}"]`)
     if (!btn) return
     setIndicator({ left: btn.offsetLeft, width: btn.offsetWidth })
-  }, [tab])
+  }, [tab, settingsOpen])
 
   useLayoutEffect(() => {
     measureIndicator()
@@ -290,6 +298,10 @@ export default function App() {
   const gestureRef = useRef<{ x0: number; y0: number; x: number; y: number } | null>(null)
 
   const onTouchStart = (e: React.TouchEvent) => {
+    if (settingsOpen) {
+      gestureRef.current = null
+      return
+    }
     if (e.touches.length !== 1) {
       gestureRef.current = null
       return
@@ -378,25 +390,30 @@ export default function App() {
     // surfaces (calendar range drag, day sheet) — on wide screens that means
     // the empty left/right margins of the centered max-w-md column.
     <div
-      className={tab === 'calendar' ? 'flex h-dvh flex-col' : 'min-h-dvh'}
+      className={tab === 'calendar' && !settingsOpen ? 'flex h-dvh flex-col' : 'min-h-dvh'}
       onContextMenu={(event) => event.preventDefault()}
       {...swipeProps}
     >
       <div
         className={
-          tab === 'calendar'
+          tab === 'calendar' && !settingsOpen
             ? 'flex min-h-0 w-full flex-1 flex-col'
-            : 'mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col px-4 py-6'
+            : tab === 'calendar' && settingsOpen
+              ? // Opened from the calendar: same 16px top inset the header has on
+                // that tab, so the cog does not move when it turns into the X.
+                'mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col px-4 pb-6 pt-4'
+              : 'mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col px-4 py-6'
         }
       >
-      <header className={`mb-4 flex items-center justify-between ${tab === 'calendar' ? 'px-4 pt-4' : ''}`}>
+      <header className={`mb-4 flex items-center justify-between gap-3 ${tab === 'calendar' && !settingsOpen ? 'px-4 pt-4' : ''}`}>
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-ink">
             <span className="text-rose-400">🌸</span> Bloom
           </h1>
           <p className="text-xs text-ink-soft">period tracking, softly</p>
         </div>
-        {tab === 'calendar' && (
+        <div className="flex shrink-0 items-center gap-2">
+        {tab === 'calendar' && !settingsOpen && (
           <button
             type="button"
             onClick={() => scrollToMonth(now.getFullYear(), now.getMonth())}
@@ -406,8 +423,30 @@ export default function App() {
             Today
           </button>
         )}
+        <button
+          type="button"
+          data-testid="settings-cog"
+          aria-label={settingsOpen ? 'Close settings' : 'Open settings'}
+          aria-pressed={settingsOpen}
+          title={settingsOpen ? 'Close settings' : 'Settings'}
+          onClick={() => setSettingsOpen((open) => !open)}
+          className={`grid ${HEADER_ICON_BUTTON} place-items-center rounded-full bg-white text-ink-soft shadow-[0_4px_14px_rgba(217,111,147,0.15)] transition-colors hover:text-rose-500`}
+        >
+          {settingsOpen ? (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={HEADER_ICON_GLYPH}>
+              <path d="M5 5l14 14M19 5L5 19" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={HEADER_ICON_GLYPH}>
+              <circle cx="12" cy="12" r="3.2" />
+              <path d="M19.1 14.6a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.04-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.55-1.04 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 .96-1.56V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1.03 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56.96H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.55 1.03z" />
+            </svg>
+          )}
+        </button>
+        </div>
       </header>
 
+      {!settingsOpen && (
       <nav
         ref={navRef}
         className={`relative flex gap-0.5 border-b border-rose-100 sm:gap-2 ${tab === 'calendar' ? 'mb-0' : 'mb-5'}`}
@@ -442,19 +481,10 @@ export default function App() {
           }
         />
       </nav>
+      )}
 
-      {tab === 'summary' ? (
-        <main
-          ref={setMainRef}
-          data-testid="summary-tab"
-          className="flex flex-col gap-4"
-        />
-      ) : tab === 'trends' ? (
-        <main ref={setMainRef} className="flex flex-col gap-4">
-          <TrendsCard snap={snap} settings={snap.settings} />
-        </main>
-      ) : tab === 'settings' ? (
-        <main ref={setMainRef} className="flex flex-col gap-4">
+      {settingsOpen ? (
+        <main ref={setMainRef} data-testid="settings-page" className="flex flex-col gap-4">
           <SettingsCard
             settings={snap.settings}
             onChange={(settings) => setSnap((s) => ({ ...s, settings }))}
@@ -465,6 +495,16 @@ export default function App() {
           <footer className="pb-2 pt-1 text-center text-[11px] text-ink-soft/70">
             Logged {snap.entries.length} day{snap.entries.length === 1 ? '' : 's'} · stored locally on this device
           </footer>
+        </main>
+      ) : tab === 'summary' ? (
+        <main
+          ref={setMainRef}
+          data-testid="summary-tab"
+          className="flex flex-col gap-4"
+        />
+      ) : tab === 'trends' ? (
+        <main ref={setMainRef} className="flex flex-col gap-4">
+          <TrendsCard snap={snap} settings={snap.settings} />
         </main>
       ) : tab === 'health' ? (
         <main ref={setMainRef} className="flex flex-col gap-4">

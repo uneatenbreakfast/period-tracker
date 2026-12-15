@@ -48,7 +48,11 @@ describe('swipeDirection', () => {
 describe('TABS order', () => {
   it('summary is the first tab', () => {
     expect(TABS[0]).toBe('summary')
-    expect(TABS).toEqual(['summary', 'calendar', 'health', 'trends', 'settings'])
+    expect(TABS).toEqual(['summary', 'calendar', 'health', 'trends'])
+  })
+
+  it('settings is not a tab (issue #66: it is a page behind the header cog)', () => {
+    expect(TABS).not.toContain('settings')
   })
 })
 
@@ -94,23 +98,20 @@ describe('nextTab / prevTab', () => {
     expect(nextTab('summary')).toBe('calendar')
     expect(nextTab('calendar')).toBe('health')
     expect(nextTab('health')).toBe('trends')
-    expect(nextTab('trends')).toBe('settings')
   })
 
   it('nextTab wraps from the last tab to the first', () => {
-    expect(nextTab('settings')).toBe('summary')
+    expect(nextTab('trends')).toBe('summary')
   })
 
   it('prevTab walks backward through the nav order', () => {
-    expect(prevTab('summary')).toBe('settings')
     expect(prevTab('calendar')).toBe('summary')
     expect(prevTab('health')).toBe('calendar')
-    expect(prevTab('settings')).toBe('trends')
+    expect(prevTab('trends')).toBe('health')
   })
 
   it('prevTab wraps from the first tab to the last', () => {
-    expect(prevTab('settings')).toBe('trends')
-    expect(prevTab('summary')).toBe('settings')
+    expect(prevTab('summary')).toBe('trends')
   })
 })
 
@@ -118,17 +119,17 @@ describe('tabDelta', () => {
   it('is +1 moving forward through the nav order', () => {
     expect(tabDelta('calendar', 'health')).toBe(1)
     expect(tabDelta('health', 'trends')).toBe(1)
-    expect(tabDelta('trends', 'settings')).toBe(1)
+    expect(tabDelta('summary', 'trends')).toBe(1)
   })
 
   it('is -1 moving backward through the nav order', () => {
     expect(tabDelta('health', 'calendar')).toBe(-1)
-    expect(tabDelta('settings', 'trends')).toBe(-1)
+    expect(tabDelta('trends', 'health')).toBe(-1)
   })
 
-  it('maps wrap-around to the short way (settings → summary = backward)', () => {
-    expect(tabDelta('settings', 'summary')).toBe(-1)
-    expect(tabDelta('summary', 'settings')).toBe(1)
+  it('maps wrap-around to the short way (trends → summary = backward)', () => {
+    expect(tabDelta('trends', 'summary')).toBe(-1)
+    expect(tabDelta('summary', 'trends')).toBe(1)
   })
 
   it('is 0 for the same tab', () => {

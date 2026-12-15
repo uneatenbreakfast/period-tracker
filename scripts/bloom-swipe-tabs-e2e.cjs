@@ -137,26 +137,40 @@ async function swipe(cdp, x0, y0, dx, dy, { steps = 12, hold = 0 } = {}) {
   if ((await activeTab()) === 'trends') ok('left swipe on health → trends');
   else fail('left swipe on health gave ' + (await activeTab()));
 
+  // STEP 4b — wrap-around: trends → summary (issue #66 removed the settings tab)
   y = await contentY();
   await swipe(cdp, 350, y, -250, 0, { steps: 6 });
   await page.waitForTimeout(100);
-  if ((await activeTab()) === 'settings') ok('left swipe on trends → settings');
-  else fail('left swipe on trends gave ' + (await activeTab()));
+  if ((await activeTab()) === 'summary') ok('left swipe on trends wraps → summary');
+  else fail('wrap swipe gave ' + (await activeTab()));
 
   y = await contentY();
   await swipe(cdp, 80, y, 250, 0, { steps: 6 });
   await page.waitForTimeout(100);
-  if ((await activeTab()) === 'trends') ok('right swipe on settings → trends');
-  else fail('right swipe on settings gave ' + (await activeTab()));
+  if ((await activeTab()) === 'trends') ok('right swipe on summary wraps → trends');
+  else fail('right wrap swipe gave ' + (await activeTab()));
 
-  // STEP 5 — wrap-around: settings → calendar
-  await page.click('nav[aria-label="Views"] button:text("Settings")');
-  await page.waitForTimeout(100);
+  // STEP 5 — settings is a page behind the header cog, not a tab
+  const tabLabels = await page.evaluate(() =>
+    [...document.querySelectorAll('nav[aria-label="Views"] button')].map((b) => b.textContent.trim().toLowerCase()),
+  );
+  if (!tabLabels.includes('settings')) ok('no settings tab in the nav: ' + tabLabels.join(','));
+  else fail('settings tab still in nav');
+  await page.click('[data-testid="settings-cog"]');
+  await page.waitForTimeout(250);
+  if (await page.$('[data-testid="settings-page"]')) ok('cog opens the settings page');
+  else fail('cog did not open settings page');
+  if (!(await page.$('nav[aria-label="Views"]'))) ok('tab bar is hidden on the settings page');
+  else fail('tab bar still visible on settings page');
   y = await contentY();
   await swipe(cdp, 350, y, -250, 0, { steps: 6 });
-  await page.waitForTimeout(100);
-  if ((await activeTab()) === 'calendar') ok('left swipe on settings wraps → calendar');
-  else fail('wrap swipe gave ' + (await activeTab()));
+  await page.waitForTimeout(150);
+  if (await page.$('[data-testid="settings-page"]')) ok('swipe does not leave the settings page');
+  else fail('swipe navigated away from settings page');
+  await page.click('[data-testid="settings-cog"]');
+  await page.waitForTimeout(250);
+  if ((await activeTab()) === 'trends') ok('cog closes settings back to the previous tab');
+  else fail('closing settings landed on ' + (await activeTab()));
 
   // STEP 6 — short swipe / vertical drag never navigate
   await page.click('nav[aria-label="Views"] button:text("Health")');

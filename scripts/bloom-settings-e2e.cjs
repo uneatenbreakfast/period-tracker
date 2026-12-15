@@ -31,7 +31,20 @@ const isoAdd = (iso, n) => {
   const seed = [];
   for (let i = 0; i < 5; i++) seed.push({ date: isoAdd(start, i), flow: i % 2 ? 'medium' : 'light', symptoms: [] });
 
+  // Settings is a page behind the header cog (issue #66). Close it first if open.
+  const closeSettings = async () => {
+    if (await page.$('[data-testid="settings-page"]')) {
+      await page.click('[data-testid="settings-cog"]');
+      await page.waitForTimeout(250);
+    }
+  };
+  const openSettings = async () => {
+    if (await page.$('[data-testid="settings-page"]')) return;
+    await page.click('[data-testid="settings-cog"]');
+    await page.waitForTimeout(250);
+  };
   const goTab = async (name) => {
+    await closeSettings();
     await page.click(`nav[aria-label="Views"] button:has-text("${name}")`);
     await page.waitForTimeout(250);
   };
@@ -48,7 +61,7 @@ const isoAdd = (iso, n) => {
   await page.reload({ waitUntil: 'networkidle0' });
 
   // STEP 1 — Settings tab exists, defaults shown (Fitbit 28 / 5)
-  await goTab('Settings');
+  await openSettings();
   const body = await page.evaluate(() => document.body.innerText);
   if (body.toUpperCase().includes('SETTINGS')) ok('settings tab shows SETTINGS heading');
   else fail('settings heading missing');
@@ -76,7 +89,7 @@ const isoAdd = (iso, n) => {
 
   // STEP 4 — persistence through reload (snapshot blob carries settings)
   await page.reload({ waitUntil: 'networkidle0' });
-  await goTab('Settings');
+  await openSettings();
   if ((await stepperValue('settings-cycle-length')) === 29) ok('cycle length 29 survives reload');
   else fail('cycle length did not persist');
   if ((await stepperValue('settings-period-length')) === 7) ok('period length 7 survives reload');
@@ -253,7 +266,7 @@ const setColor = async (key, hex) => {
   else fail('style.period missing from blob: ' + JSON.stringify(blobStyle && blobStyle.settings && blobStyle.settings.style));
 
   // STEP 10 — BLOOM-0023 pickers: month tint, trend bars, health ring.
-  await goTab('Settings');
+  await openSettings();
   await setColor('monthTint', '#ffeeee');
   await setColor('trendFertile', '#ff8800');
   await setColor('trendOvulation', '#0066cc');
@@ -327,7 +340,7 @@ const setColor = async (key, hex) => {
   if (st && st.monthTint === '#ffeeee' && st.trendFertile === '#ff8800' && st.ringLuteal === '#123456')
     ok('blob carries {monthTint, trendFertile, ringLuteal} after reload');
   else fail('new style fields lost: ' + JSON.stringify(st));
-  await goTab('Settings');
+  await openSettings();
   if ((await swatchBg('settings-style-monthTint')) === 'rgb(255, 238, 238)')
     ok('month tint swatch survives reload');
   else fail('month tint swatch reset after reload: ' + (await swatchBg('settings-style-monthTint')));

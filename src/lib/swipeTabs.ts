@@ -4,7 +4,9 @@
 // Gestures that START inside the calendar component never navigate (the
 // calendar owns its touches: vertical scroll + long-press range drag).
 
-export const TABS = ['summary', 'calendar', 'health', 'trends', 'settings'] as const
+// Settings is not a tab. It is a page opened from the header cog button
+// (see App.tsx), so it takes no slot in the nav row and no swipe position.
+export const TABS = ['summary', 'calendar', 'health', 'trends'] as const
 export type Tab = (typeof TABS)[number]
 
 /** Minimum horizontal travel (px) for a swipe to count. */
@@ -14,12 +16,12 @@ export const SWIPE_THRESHOLD_PX = 48
  *  vertical scroll / diagonal gesture, not a tab swipe. */
 export const SWIPE_DIAGONAL_RATIO = 1.2
 
-/** Next tab in the nav order (wraps: settings → calendar). */
+/** Next tab in the nav order (wraps: trends → summary). */
 export function nextTab(tab: Tab): Tab {
   return TABS[(TABS.indexOf(tab) + 1) % TABS.length]
 }
 
-/** Previous tab in the nav order (wraps: calendar → settings). */
+/** Previous tab in the nav order (wraps: summary → trends). */
 export function prevTab(tab: Tab): Tab {
   return TABS[(TABS.indexOf(tab) + TABS.length - 1) % TABS.length]
 }
@@ -39,8 +41,8 @@ export function swipeDirection(
 
 /** Direction of travel between two tabs in the nav order: -1 (backward),
  *  0 (same tab), or +1 (forward). Wrap-around maps to the SHORT way (-1:
- *  settings → calendar counts as backward because calendar sits left of
- *  settings in the nav). */
+ *  trends → summary counts as backward because summary sits left of
+ *  trends in the nav). */
 export function tabDelta(from: Tab, to: Tab): -1 | 0 | 1 {
   const d = TABS.indexOf(to) - TABS.indexOf(from)
   if (d === 0) return 0
