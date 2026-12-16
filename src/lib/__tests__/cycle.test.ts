@@ -22,6 +22,7 @@ import {
   predictNext,
   cycleBarLayout,
   historicalEstimates,
+  trendListEntries,
   type CycleTrendRow,
 } from '../cycle'
 import { addDays } from '../dates'
@@ -706,25 +707,43 @@ describe('cycleBarLayout', () => {
   it('reference row: 26-day cycle, 5-day period, ovulation day 13, max track 28', () => {
     const l = cycleBarLayout(refRow(), 28)
     expect(l.periodEnd).toBeCloseTo(5 / 26, 6)
-    // window starts 5 days before ovulation (sperm-survival), clamped past the period
+    // window starts 5 days before ovulation (sperm-survival)
     expect(l.fertileStart).toBeCloseTo(7 / 26, 6)
-    // window ends ON the ovulation day (heart caps the blue segment)
+    // window ends ON the ovulation day (marker caps the blue segment)
     expect(l.fertileEnd).toBeCloseTo(13 / 26, 6)
     expect(l.trackWidth).toBeCloseTo(26 / 28, 6)
     expect(l.showFertile).toBe(true)
     expect(l.ovulationIdx).toBe(12)
+    // Clear of the period: no overlap band.
+    expect(l.showOverlap).toBe(false)
   })
 
-  it('window start clamps to period end when ovulation sits right after the period', () => {
-    // 23-day cycle, 5-day period, ovulation day 10 → raw start 5/23 == periodEnd anyway
-    const l1 = cycleBarLayout(refRow({ periodLength: 5, ovulationDay: 10, cycleLength: 23 }), 28)
+  it('window start is NOT pushed past the period when ovulation sits right after it', () => {
+    // 23-day cycle, 5-day period, ovulation day 11 → window day 6..11, clear of the 5-day period
+    const l1 = cycleBarLayout(refRow({ periodLength: 5, ovulationDay: 11, cycleLength: 23 }), 28)
     expect(l1.fertileStart).toBeCloseTo(5 / 23, 6)
-    expect(l1.fertileEnd).toBeCloseTo(10 / 23, 6)
-    // ovulation day 6 → raw window start 1/23 would overlap the period: clamp to periodEnd 5/23
+    expect(l1.fertileEnd).toBeCloseTo(11 / 23, 6)
+    expect(l1.showOverlap).toBe(false)
+    // ovulation day 6 → raw window start is day 1 (0/23): the window overlaps the period
     const l2 = cycleBarLayout(refRow({ periodLength: 5, ovulationDay: 6, cycleLength: 23 }), 28)
-    expect(l2.fertileStart).toBeCloseTo(5 / 23, 6)
+    expect(l2.fertileStart).toBeCloseTo(0, 6)
     expect(l2.fertileEnd).toBeCloseTo(6 / 23, 6)
     expect(l2.showFertile).toBe(true)
+    // Overlap covers the shared days: the whole 5-day period here.
+    expect(l2.showOverlap).toBe(true)
+    expect(l2.overlapStart).toBeCloseTo(0, 6)
+    expect(l2.overlapEnd).toBeCloseTo(5 / 23, 6)
+  })
+
+  it('overlap band is the intersection of period and fertile segments', () => {
+    // 28-day cycle, 7-day period, ovulation day 10 → fertile day 5..10, period day 1..7
+    const l = cycleBarLayout(refRow({ periodLength: 7, ovulationDay: 10, cycleLength: 28 }), 28)
+    expect(l.periodEnd).toBeCloseTo(7 / 28, 6)
+    expect(l.fertileStart).toBeCloseTo(4 / 28, 6)
+    expect(l.fertileEnd).toBeCloseTo(10 / 28, 6)
+    expect(l.showOverlap).toBe(true)
+    expect(l.overlapStart).toBeCloseTo(4 / 28, 6)
+    expect(l.overlapEnd).toBeCloseTo(7 / 28, 6)
   })
 
   it('no predicted ovulation → no fertile segment and null index', () => {
@@ -745,6 +764,44 @@ describe('cycleBarLayout', () => {
     expect(l.trackWidth).toBe(1)
     expect(l.periodEnd).toBe(1)
     expect(l.showFertile).toBe(false)
+    expect(l.showOverlap).toBe(false)
+  })
+})
+
+describe('trendListEntries (year headers)', () => {
+  const row = (start: string): CycleTrendRow => ({
+    start,
+    end: start,
+    periodLength: 5,
+    ovulationDay: 13,
+    cycleLength: 28,
+    nextStart: null,
+    fertileWindow: null,
+    isOutlier: false,
+  })
+
+  it('one year header on top when every row is in the same year', () => {
+    const entries = trendListEntries([row('2026-07-21'), row('2026-06-23')])
+    expect(entries.map((e) => (e.type === 'year' ? e.year : e.row.start))).toEqual([
+      '2026',
+      '2026-07-21',
+      '2026-06-23',
+    ])
+  })
+
+  it('inserts a header only when the year changes between rows', () => {
+    const entries = trendListEntries([row('2026-01-05'), row('2025-12-08'), row('2025-11-10')])
+    expect(entries.map((e) => (e.type === 'year' ? `Y:${e.year}` : e.row.start))).toEqual([
+      'Y:2026',
+      '2026-01-05',
+      'Y:2025',
+      '2025-12-08',
+      '2025-11-10',
+    ])
+  })
+
+  it('no rows → no entries', () => {
+    expect(trendListEntries([])).toEqual([])
   })
 })
 

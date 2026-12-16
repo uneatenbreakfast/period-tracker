@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import MenstrualHealthCard from '../../components/MenstrualHealthCard'
 import SummaryStageCard from '../../components/SummaryStageCard'
+import TrendsCard from '../../components/TrendsCard'
 import {
   DROP_BBOX,
   DROP_PATH,
@@ -11,6 +12,7 @@ import {
   RING_TRACK_COLOR,
 } from '../../components/CycleRing'
 import type { DayEntry, Prediction, Settings, Snapshot } from '../../types'
+import { mixHex } from '../color'
 import { DEFAULT_SETTINGS } from '../settings'
 
 // Render assertions, not source tokens: these tests fail if the card's real
@@ -281,5 +283,132 @@ describe('summary stage partial period and shared phase colours', () => {
     // Health ring: ovulation phase stroke.
     expect(health).toContain('stroke="#aa5500"')
     expect(health).not.toContain('#0000bb')
+  })
+})
+
+describe('trends bar-start drop marker', () => {
+  it('keeps the period colour as the rim of the white drop (legible on pale picks)', () => {
+    const custom: Settings = { ...settings, style: { ...settings.style, period: '#ffeeee' } }
+    const snap: Snapshot = { version: 1, entries, settings: custom, updatedAt: '2026-03-11T00:00:00.000Z' }
+    const html = renderToStaticMarkup(createElement(TrendsCard, { snap, settings: custom }))
+    const at = html.indexOf('aria-label="Period start"')
+    expect(at).toBeGreaterThan(-1)
+    const glyph = html.slice(at, html.indexOf('</svg>', at))
+    expect(glyph).toContain('fill="#ffffff"')
+    expect(glyph).toContain('stroke="#ffeeee"')
+    expect(glyph).toMatch(/stroke-width="[\d.]+"/)
+  })
+})
+
+describe('trends cycle bar overlap and ovulation marker', () => {
+  // A 10-day period in a 28-day cycle: the fertile window starts on day 10
+  // (ovulation day 15, 5 days before), so days 10 overlap the period. The bar
+  // must show the blended overlap band, not push the fertile band past it.
+  const longPeriod: DayEntry[] = Array.from({ length: 10 }, (_, i) =>
+    day(`2026-03-${String(i + 1).padStart(2, '0')}`),
+  )
+  const renderCard = (s: Settings): string => {
+    const snap: Snapshot = { version: 1, entries: longPeriod, settings: s, updatedAt: '2026-03-11T00:00:00.000Z' }
+    return renderToStaticMarkup(createElement(TrendsCard, { snap, settings: s }))
+  }
+
+  it('draws the overlap band in a blend of the period and fertile colours', () => {
+    const custom: Settings = { ...settings, style: { ...settings.style, period: '#aa0000', trendFertile: '#0000bb' } }
+    const html = renderCard(custom)
+    const tag = /<div[^>]*data-testid="cycle-bar-overlap"[^>]*>/.exec(html)
+    expect(tag).not.toBeNull()
+    const bg = /background-color:(#[0-9a-fA-F]{6})/.exec(tag![0])
+    expect(bg).not.toBeNull()
+    const expected = mixHex(custom.style.period, custom.style.trendFertile, 0.5)
+    expect(bg![1].toLowerCase()).toBe(expected.toLowerCase())
+    // Distinct from both source colours, so the band reads as a blend.
+    expect(bg![1].toLowerCase()).not.toBe(custom.style.period.toLowerCase())
+    expect(bg![1].toLowerCase()).not.toBe(custom.style.trendFertile.toLowerCase())
+  })
+
+  it('marks ovulation with the shared five-petal flower, not a heart', () => {
+    const html = renderCard(settings)
+    const at = html.indexOf('aria-label="Ovulation day"')
+    expect(at).toBeGreaterThan(-1)
+    const glyph = html.slice(at, html.indexOf('</svg>', at))
+    const petals = glyph.match(/<circle[^>]*transform="rotate\([^)]*\)"[^>]*>/g) ?? []
+    expect(petals).toHaveLength(5)
+    for (const petal of petals) expect(petal).toContain('fill="#ffffff"')
+    // Rotate steps of 72°: the same flower geometry as the Summary stage ring.
+    expect(glyph).toContain('rotate(0 ')
+    expect(glyph).toContain('rotate(288 ')
+    // The old marker was a heart path; it must be gone.
+    expect(glyph).not.toContain('<path')
+  })
+})
+
+describe('trends stat tile period icon and bar marker sizes', () => {
+  const renderCard = (custom: Settings): string => {
+    const snap: Snapshot = { version: 1, entries, settings: custom, updatedAt: '2026-03-11T00:00:00.000Z' }
+    return renderToStaticMarkup(createElement(TrendsCard, { snap, settings: custom }))
+  }
+
+  it('draws the period stat icon as a filled circle with a white drop, same size as ovulation', () => {
+    const custom: Settings = { ...settings, style: { ...settings.style, period: '#aa0000' } }
+    const html = renderCard(custom)
+    const period = /<div[^>]*data-testid="stat-period"[^>]*>([\s\S]*?)<\/div>/.exec(html)
+    expect(period).not.toBeNull()
+    const body = period![1]
+    // Circle badge in the period colour, same h-9 w-9 box the ovulation badge uses.
+    expect(body).toMatch(/rounded-full/)
+    expect(body).toContain('background-color:#aa0000')
+    expect(body).toContain('h-9 w-9')
+    // The drop inside is a white filled drop, not an outline glyph.
+    expect(body).toContain('fill="#ffffff"')
+    expect(body).not.toContain('fill="none"')
+    expect(body).toContain('h-5 w-5')
+    const ovulation = /<div[^>]*data-testid="stat-ovulation"[^>]*>([\s\S]*?)<\/div>/.exec(html)
+    expect(ovulation![1]).toContain('h-9 w-9')
+    expect(ovulation![1]).toContain('h-5 w-5')
+  })
+
+  it('keeps fixed white glyph ink for period and ovulation badges on any pick', () => {
+    const custom: Settings = {
+      ...settings,
+      style: { ...settings.style, period: '#ffeeee', trendOvulation: '#99d6f2' },
+    }
+    const html = renderCard(custom)
+
+    // Period stat badge: white filled drop on the period fill.
+    const periodBadge = /<div[^>]*data-testid="stat-period"[^>]*>([\s\S]*?)<\/div>/.exec(html)![1]
+    expect(periodBadge).toContain('background-color:#ffeeee')
+    expect(periodBadge).toContain('fill="#ffffff"')
+    expect(periodBadge).not.toContain('fill="none"')
+
+    // Ovulation stat badge: white petals with a centre mark in trendOvulation.
+    const ovulationBadge = /<div[^>]*data-testid="stat-ovulation"[^>]*>([\s\S]*?)<\/div>/.exec(html)![1]
+    expect(ovulationBadge).toContain('background-color:#99d6f2')
+    const badgePetals = ovulationBadge.match(/<circle[^>]*transform="rotate\([^)]*\)"[^>]*>/g) ?? []
+    expect(badgePetals).toHaveLength(5)
+    for (const petal of badgePetals) expect(petal).toContain('fill="#ffffff"')
+    const marks = ovulationBadge.match(/<circle[^>]*r="3"[^>]*>/g) ?? []
+    expect(marks).toHaveLength(1)
+    expect(marks[0]).toContain('fill="#99d6f2"')
+
+    // Bar ovulation marker: white petals, trendOvulation centre.
+    const at = html.indexOf('aria-label="Ovulation day"')
+    const markerGlyph = html.slice(at, html.indexOf('</svg>', at))
+    const markerPetals = markerGlyph.match(/<circle[^>]*transform="rotate\([^)]*\)"[^>]*>/g) ?? []
+    expect(markerPetals).toHaveLength(5)
+    for (const petal of markerPetals) expect(petal).toContain('fill="#ffffff"')
+  })
+
+  it('keeps the cycle bar markers inside the 14px bar height', () => {
+    const html = renderCard(settings)
+    const drop = /<svg[^>]*aria-label="Period start"[^>]*>/.exec(html)
+    expect(drop).not.toBeNull()
+    expect(drop![0]).toContain('h-3 w-3')
+    const marker = /<span[^>]*data-testid="cycle-bar-ovulation-marker"[^>]*>/.exec(html)
+    expect(marker).not.toBeNull()
+    // 14px badge = bar height; the flower inside is smaller still.
+    expect(marker![0]).toContain('h-3.5 w-3.5')
+    expect(marker![0]).not.toContain('h-[18px]')
+    const flower = /<svg[^>]*aria-label="Ovulation day"[^>]*>/.exec(html)
+    expect(flower![0]).toContain('h-2.5 w-2.5')
   })
 })

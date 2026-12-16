@@ -296,12 +296,15 @@ const setColor = async (key, hex) => {
     const period = el('cycle-bar-period');
     const fertile = el('cycle-bar-fertile');
     const droplet = document.querySelector('[aria-label="Period start"]');
+    const dropletPath = droplet ? droplet.querySelector('path') : null;
     const heart = document.querySelector('[aria-label="Ovulation day"]');
+    const heartPetals = heart ? [...heart.querySelectorAll('circle')] : [];
     return {
       periodBg: period ? getComputedStyle(period).backgroundColor : '',
       fertileBg: fertile ? getComputedStyle(fertile).backgroundColor : '',
-      dropletColor: droplet ? getComputedStyle(droplet).color : '',
-      heartColor: heart ? getComputedStyle(heart).color : '',
+      dropletFill: dropletPath ? getComputedStyle(dropletPath).fill : '',
+      dropletStroke: dropletPath ? getComputedStyle(dropletPath).stroke : '',
+      heartPetalFill: heartPetals[0] ? getComputedStyle(heartPetals[0]).fill : '',
       markerCircle: heart ? getComputedStyle(heart.closest('span')).backgroundColor : '',
     };
   });
@@ -309,12 +312,14 @@ const setColor = async (key, hex) => {
   else fail('trend period segment wrong: ' + barStyle.periodBg);
   if (barStyle.fertileBg === 'rgb(255, 136, 0)') ok('trend fertile segment follows #ff8800');
   else fail('trend fertile segment wrong: ' + barStyle.fertileBg);
-  if (barStyle.dropletColor === 'rgb(51, 102, 255)') ok('trend droplet follows Period color #3366ff');
-  else fail('trend droplet wrong: ' + barStyle.dropletColor);
+  if (barStyle.dropletFill === 'rgb(255, 255, 255)') ok('trend droplet fill stays white');
+  else fail('trend droplet fill wrong: ' + barStyle.dropletFill);
+  if (barStyle.dropletStroke === 'rgb(51, 102, 255)') ok('trend droplet rim follows Period color #3366ff');
+  else fail('trend droplet rim wrong: ' + barStyle.dropletStroke);
   if (barStyle.markerCircle === 'rgb(0, 102, 204)') ok('trend ovulation marker circle follows #0066cc');
   else fail('trend marker circle wrong: ' + barStyle.markerCircle);
-  if (barStyle.heartColor === 'rgb(255, 255, 255)') ok('marker heart stays white on the circle');
-  else fail('marker heart wrong: ' + barStyle.heartColor);
+  if (barStyle.heartPetalFill === 'rgb(255, 255, 255)') ok('marker heart stays white on the circle');
+  else fail('marker heart wrong: ' + barStyle.heartPetalFill);
 
   // STEP 13 — health ring phase strokes follow style (period shared, others own pickers).
   await goTab('Health');

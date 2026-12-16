@@ -4,12 +4,11 @@ import type { CycleDayInfo } from '../lib/cycle'
 import { stageDayLabel, stageDaysLabel, summaryStage } from '../lib/summaryStage'
 import { ringPhaseColor } from '../lib/ringColor'
 import CycleRing, {
-  DROP_BBOX,
-  DROP_PATH,
   RING_CENTER,
   RING_TRACK_COLOR,
   type CycleRingArc,
 } from './CycleRing'
+import { DropGlyph, FlowerGlyph, flowerBBox } from './StageGlyphs'
 
 // Reference style: white rounded card, gray progress ring with pink period
 // arc + blue fertile arc, dark today dot, centered icon (drop / flower),
@@ -17,51 +16,14 @@ import CycleRing, {
 
 const STROKE = 9
 const SEGMENT_GAP = 4
-/** Outline stroke of the unfilled drop, in drop glyph units. */
-const DROP_OUTLINE_STROKE = 1.7
 /** Icon lifted in the ring so the "Day N" label fits under it. */
 const ICON_LIFT = 9
-/** Flower glyph geometry: five petals on a circle above the ring centre. */
-const PETAL_ORBIT = 7
-const PETAL_RADIUS = 6.5
-const PETAL_ANGLES = [0, 72, 144, 216, 288]
 /** Baseline of the day label, in ring viewBox units (center is 60). */
 const DAY_LABEL_Y = 84
 const DAY_LABEL_SIZE = 12
 
-interface BBox {
-  centerX: number
-  centerY: number
-  width: number
-  height: number
-}
-
 /** Bounding box of the flower glyph in ring viewBox units (no lift applied). */
-function flowerBBox(): BBox {
-  let minX = Infinity
-  let maxX = -Infinity
-  let minY = Infinity
-  let maxY = -Infinity
-  for (const deg of PETAL_ANGLES) {
-    const a = (deg * Math.PI) / 180
-    const cx = RING_CENTER + PETAL_ORBIT * Math.sin(a)
-    const cy = RING_CENTER - PETAL_ORBIT * Math.cos(a)
-    minX = Math.min(minX, cx - PETAL_RADIUS)
-    maxX = Math.max(maxX, cx + PETAL_RADIUS)
-    minY = Math.min(minY, cy - PETAL_RADIUS)
-    maxY = Math.max(maxY, cy + PETAL_RADIUS)
-  }
-  return {
-    centerX: (minX + maxX) / 2,
-    centerY: (minY + maxY) / 2,
-    width: maxX - minX,
-    height: maxY - minY,
-  }
-}
-
-const FLOWER_BOX = flowerBBox()
-/** Drop is scaled to the flower's height so both stage icons read the same size. */
-const DROP_SCALE = FLOWER_BOX.height / DROP_BBOX.height
+const FLOWER_BOX = flowerBBox(RING_CENTER)
 
 /** Period + ovulation arcs, colored from the user's calendar style. */
 function stageArcs(info: CycleDayInfo | null, style: CalendarStyle): CycleRingArc[] {
@@ -81,38 +43,18 @@ function stageArcs(info: CycleDayInfo | null, style: CalendarStyle): CycleRingAr
 }
 
 function Flower({ petalColor, markColor }: { petalColor: string; markColor: string }) {
-  const petals = PETAL_ANGLES.map((deg) => (
-    <circle
-      key={deg}
-      cx={RING_CENTER}
-      cy={RING_CENTER - PETAL_ORBIT}
-      r={PETAL_RADIUS}
-      fill={petalColor}
-      transform={`rotate(${deg} ${RING_CENTER} ${RING_CENTER})`}
-    />
-  ))
   return (
     <g aria-hidden transform={`translate(0 ${-ICON_LIFT})`}>
-      {petals}
-      <circle cx={RING_CENTER} cy={RING_CENTER} r={4.5} fill="#ffffff" />
-      <circle cx={RING_CENTER} cy={RING_CENTER} r={3} fill={markColor} />
+      <FlowerGlyph center={RING_CENTER} petalColor={petalColor} markColor={markColor} />
     </g>
   )
 }
 
 function Drop({ color, filled }: { color: string; filled: boolean }) {
   // Same height and visual centre as the flower glyph.
-  const x = FLOWER_BOX.centerX - (DROP_BBOX.x + DROP_BBOX.width / 2) * DROP_SCALE
-  const y = FLOWER_BOX.centerY - ICON_LIFT - (DROP_BBOX.y + DROP_BBOX.height / 2) * DROP_SCALE
   return (
-    <g transform={`translate(${x} ${y}) scale(${DROP_SCALE})`} aria-hidden>
-      <path
-        d={DROP_PATH}
-        fill={filled ? color : 'none'}
-        stroke={filled ? 'none' : color}
-        strokeWidth={filled ? undefined : DROP_OUTLINE_STROKE}
-        strokeLinejoin="round"
-      />
+    <g aria-hidden>
+      <DropGlyph cx={FLOWER_BOX.centerX} cy={FLOWER_BOX.centerY - ICON_LIFT} color={color} filled={filled} />
     </g>
   )
 }

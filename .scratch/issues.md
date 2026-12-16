@@ -168,6 +168,17 @@ Kept existing Fitbit bar geometry (pink period → gray gap → `#99d6f2` fertil
 
 **Verified**: 268/268 unit tests; trends E2E PASS (new: droplet pink #f2318c, marker circle blue #4bb5e5, heart centered at ovulation); settings E2E PASS (47 ok: droplet follows #3366ff, marker circle follows #0066cc, white heart); pixel scan of rendered page matches ref structure (band→label-on-white→cards); screenshot `.scratch/bloom-trends-ref-style.png` (in /mnt/c/temp/bloom-trends-new.png).
 
+### Trends tab — reference card format, Summary icons, bar overlap, year headers
+**Request**: Make the Trends tab look like the example image: MY CYCLES card with gray header band, cycle title, meta line (`Period: N days | Ovulation: Nth day | Cycle Length: N days`), pill bars. Use the Summary tab icons for period and ovulation. Overlap the period and ovulation colors in the bars when the days overlap. Add a year header between cycles when the year changes.
+
+**Changes**:
+- `src/components/StageGlyphs.tsx` (new): shared `DropGlyph` / `FlowerGlyph` geometry, used by `SummaryStageCard` (ring) and `TrendsCard` (stats tiles + bar markers). Drop scale derives from the flower petal box so both glyphs keep the same height.
+- `src/lib/cycle.ts`: `cycleBarLayout` no longer pushes `fertileStart` past `periodEnd` — it starts at the real fertile day and reports `overlapStart` / `overlapEnd` / `showOverlap`. New `trendListEntries(rows)` inserts a year header each time the year of the cycle start changes.
+- `src/components/TrendsCard.tsx`: two rounded cards (stats, MY CYCLES with gray header band); row = title, divider, meta line with bold labels and pipes, bar with white drop marker + blue flower marker; overlap band uses `mixHex(period, trendFertile, 0.5)`; year header rows (`cycle-year-<YYYY>`); row dividers between cycles.
+- Tests: overlap + unclamped fertile start + year-header unit tests in `cycle.test.ts`; `scripts/bloom-trends-e2e.cjs` updated for the new meta text, glyph markers, year headers and a new overlap-band step.
+
+**Verified**: 432/432 unit tests, tsc clean, trends E2E PASS on a fresh dev server (:5197). Screenshots: 6-cycle list with 2026/2025 headers, and an overlapping 23-day / 6-day-period case showing the blended band.
+
 ### BLOOM-0029 — Calendar: infinite back-scroll + historical ovulation estimates
 **Request**: Remove the 6-month scroll-back cap (currently "Load older" button revealed only 6 more months per tap); calendar should scroll back infinitely. Also estimate ovulation + fertile window for ALL past months from logged data, not just the current cycle.
 

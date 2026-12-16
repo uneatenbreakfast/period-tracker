@@ -158,10 +158,15 @@ export interface CycleTrendStats {
 export interface CycleBarLayout {
   /** Period segment end (segment starts at the left edge, so this is its width). */
   periodEnd: number
-  /** Fertile segment start; clamped to periodEnd when the window overlaps the period. */
+  /** Fertile segment start; sits under the period segment when the window overlaps it. */
   fertileStart: number
   /** Fertile segment end (0..1) — ovulation day cap, the heart's anchor. */
   fertileEnd: number
+  /** Overlap of the period and fertile segments, where both colors show. */
+  overlapStart: number
+  overlapEnd: number
+  /** Whether the fertile segment overlaps the period segment. */
+  showOverlap: boolean
   /** Whole-bar width vs the longest row on screen (0..1). */
   trackWidth: number
   /** Whether the fertile segment (and heart marker) should be drawn. */
@@ -182,18 +187,46 @@ export function cycleBarLayout(row: CycleTrendRow, maxCycleLength: number): Cycl
   const ovulationIdx = row.ovulationDay === null ? null : row.ovulationDay - 1
   const periodEnd = len > 0 ? Math.min(1, row.periodLength / len) : 1
   const fertileStart =
-    len > 0 && ovulationIdx !== null
-      ? Math.min(1, Math.max(periodEnd, (ovulationIdx - FERTILE_RANGE.before) / len))
-      : 1
+    len > 0 && ovulationIdx !== null ? Math.min(1, Math.max(0, (ovulationIdx - FERTILE_RANGE.before) / len)) : 1
   const fertileEnd = len > 0 && ovulationIdx !== null ? Math.min(1, (ovulationIdx + 1) / len) : 1
+  const showFertile = ovulationIdx !== null && fertileEnd > fertileStart
+  // Days that are both period and fertile keep BOTH colors: the fertile band is
+  // not pushed past the period anymore, and the shared days get an overlap band.
+  const overlapEnd = Math.min(periodEnd, fertileEnd)
+  const overlapStart = Math.min(overlapEnd, fertileStart)
+  const showOverlap = showFertile && overlapEnd > overlapStart
   return {
     periodEnd,
     fertileStart,
     fertileEnd,
+    overlapStart,
+    overlapEnd,
+    showOverlap,
     trackWidth: maxCycleLength > 0 ? Math.min(1, len / maxCycleLength) : 1,
-    showFertile: ovulationIdx !== null && fertileEnd > fertileStart,
+    showFertile,
     ovulationIdx,
   }
+}
+
+/** One entry of the Trends cycle list: a year header or a cycle row. */
+export type TrendListEntry = { type: 'year'; year: string } | { type: 'cycle'; row: CycleTrendRow }
+
+/**
+ * Adds a year header each time the calendar year changes between rows. Rows
+ * arrive in display order (newest first), so the years descend.
+ */
+export function trendListEntries(rows: CycleTrendRow[]): TrendListEntry[] {
+  const entries: TrendListEntry[] = []
+  let year: string | null = null
+  for (const row of rows) {
+    const rowYear = row.start.slice(0, 4)
+    if (rowYear !== year) {
+      entries.push({ type: 'year', year: rowYear })
+      year = rowYear
+    }
+    entries.push({ type: 'cycle', row })
+  }
+  return entries
 }
 
 /**
