@@ -13,7 +13,7 @@
 import { addDays } from './dates'
 import type { MonthCell } from './dates'
 import type { CalendarStyle } from '../types'
-import { contrastRing, darken, desaturate, lighten } from './color'
+import { contrastRing, darken, desaturate, hexToRgb, lighten } from './color'
 
 export type DayShape = 'single' | 'start' | 'middle' | 'end'
 
@@ -202,6 +202,38 @@ export function cellFillStyle(
     }
   }
   return {}
+}
+
+/**
+ * Fill for a fertile-window (ovulation) run. Unlike period runs, fertile runs
+ * fade out at their two outer ends: the first day fades from transparent to
+ * full colour across the cell, the last day fades back to transparent, and a
+ * one-day run fades on both sides. Interior days stay solid. Faded ends keep
+ * square corners (no capsule cap) so the colour dissolves into the day cell.
+ */
+export function fertileRunStyle(shape: DayShape, color: string): React.CSSProperties {
+  const { r, g, b } = hexToRgb(color)
+  const solid = `rgba(${r}, ${g}, ${b}, 1)`
+  const clear = `rgba(${r}, ${g}, ${b}, 0)`
+  if (shape === 'start') {
+    return {
+      backgroundImage: `linear-gradient(to right, ${clear} 0%, ${solid} 100%)`,
+      borderRadius: 0,
+    }
+  }
+  if (shape === 'end') {
+    return {
+      backgroundImage: `linear-gradient(to right, ${solid} 0%, ${clear} 100%)`,
+      borderRadius: 0,
+    }
+  }
+  if (shape === 'single') {
+    return {
+      backgroundImage: `linear-gradient(to right, ${clear} 0%, ${solid} 50%, ${clear} 100%)`,
+      borderRadius: 0,
+    }
+  }
+  return { backgroundColor: color, borderRadius: 0 }
 }
 
 /** Soft ring shade for the ovulation dot — the fill lightened ~55% to white. */

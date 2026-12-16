@@ -6,6 +6,7 @@ import {
   cellHighlightStyle,
   cellLayoutClass,
   dragShape,
+  fertileRunStyle,
   isTintMonth,
   monthScoopClass,
   ovulationRing,
@@ -349,6 +350,39 @@ describe('selectionRingColor', () => {
     expect(selectionRingColor('middle', 'period', custom)).not.toBe('#ffffff')
     const dark = { ...style, period: '#123456' }
     expect(selectionRingColor('middle', 'period', dark)).toBe('#ffffff')
+  })
+})
+
+describe('fertileRunStyle', () => {
+  it('fades in at the run start (transparent → solid, no cap radius)', () => {
+    expect(fertileRunStyle('start', '#99d6f2')).toEqual({
+      backgroundImage:
+        'linear-gradient(to right, rgba(153, 214, 242, 0) 0%, rgba(153, 214, 242, 1) 100%)',
+      borderRadius: 0,
+    })
+  })
+
+  it('fades out at the run end (solid → transparent)', () => {
+    expect(fertileRunStyle('end', '#99d6f2')).toEqual({
+      backgroundImage:
+        'linear-gradient(to right, rgba(153, 214, 242, 1) 0%, rgba(153, 214, 242, 0) 100%)',
+      borderRadius: 0,
+    })
+  })
+
+  it('fades both ends for a one-day fertile run', () => {
+    expect(fertileRunStyle('single', '#00aa00')).toEqual({
+      backgroundImage:
+        'linear-gradient(to right, rgba(0, 170, 0, 0) 0%, rgba(0, 170, 0, 1) 50%, rgba(0, 170, 0, 0) 100%)',
+      borderRadius: 0,
+    })
+  })
+
+  it('interior fertile days stay a solid square strip', () => {
+    expect(fertileRunStyle('middle', '#99d6f2')).toEqual({
+      backgroundColor: '#99d6f2',
+      borderRadius: 0,
+    })
   })
 })
 

@@ -26,7 +26,7 @@ import {
   SLOP_PX,
 } from '../lib/rangeDrag'
 import type { RangeDrag } from '../lib/rangeDrag'
-import { TINT_RADIUS_PX, cellFillClass, cellFillStyle, cellHighlightClass, cellHighlightStyle, cellLayoutClass, dragShape, isTintMonth, monthTintSegments, runShape, selectionRingColor } from '../lib/rangeStyle'
+import { TINT_RADIUS_PX, cellFillClass, cellFillStyle, cellHighlightClass, cellHighlightStyle, cellLayoutClass, dragShape, fertileRunStyle, isTintMonth, monthTintSegments, runShape, selectionRingColor } from '../lib/rangeStyle'
 import { saturate, darken, desaturate } from '../lib/color'
 import type { DayShape, MonthTintSeg } from '../lib/rangeStyle'
 import { beginEdit, commitEdit, deleteRange, editAnchorWeek, extendEditRange, moveEnd, moveStart, runBoundsAt } from '../lib/editRange'
@@ -871,10 +871,12 @@ export default function Calendar({
                         <span
                           aria-hidden
                           style={{
-                            backgroundColor: shapeOrigin === 'fertile'
-                              ? calStyle.fertile
-                              : calStyle.period,
-                            ...cellHighlightStyle(shape),
+                            ...(shapeOrigin === 'fertile'
+                              ? fertileRunStyle(shape, calStyle.fertile)
+                              : {
+                                  backgroundColor: calStyle.period,
+                                  ...cellHighlightStyle(shape),
+                                }),
                             ...(shapeOrigin === 'fertile'
                               ? { color: darken(calStyle.fertile, 0.42) }
                               : {}),

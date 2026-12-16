@@ -24,6 +24,11 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain("import { saturate, darken, desaturate } from '../lib/color'")
   })
 
+  it('fades the fertile/ovulation strip ends instead of using rounded caps', () => {
+    expect(source).toContain('fertileRunStyle')
+    expect(rangeStyleSource).toContain("linear-gradient(to right, ${clear} 0%, ${solid} 100%)")
+  })
+
   it('renders today as the same selection circle used by selected days', () => {
     expect(source).toContain('const selRingColor = isSelected || isToday')
     expect(source).toContain('{isToday && !isSelected ? (')
