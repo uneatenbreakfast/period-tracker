@@ -45,7 +45,7 @@ describe('calendar ovulation marker', () => {
   it('shows TODAY above the circle without shifting day-number alignment', () => {
     expect(source).toContain('TODAY')
     expect(source).not.toContain("{isToday && <span className=\"text-[9px] font-extrabold leading-none text-gray-800\">Today</span>}")
-    expect(source).toContain('className="pointer-events-none absolute left-1/2 -top-0.5 z-10 -translate-x-1/2 text-[9px] font-extrabold leading-none text-gray-800"')
+    expect(source).toContain('pointer-events-none absolute left-1/2 -top-0.5 z-10 -translate-x-1/2 text-[9px] font-extrabold leading-none ${TODAY_ACCENT_CLASS}')
     expect(source).toContain('className="relative z-10 flex items-center justify-center"')
     expect(source).toContain('<span>{Number(cell.iso.slice(8))}</span>')
   })
@@ -100,10 +100,34 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain('{fmtDay(displayedDate)}')
     expect(source).toContain('<div className="border-t border-gray-200 pt-3">')
     expect(source).not.toContain('<div className="mt-3 border-t border-gray-200 pt-3">')
-    expect(source).toContain('className="flex items-center justify-center gap-2 px-4 text-center text-sm font-bold text-ink-soft"')
+    expect(source).toContain('className="flex flex-col items-start gap-0.5 px-4 text-left text-sm font-bold text-ink-soft"')
+    expect(source).not.toContain('className="flex items-center justify-center gap-2 px-4 text-center text-sm font-bold text-ink-soft"')
+    expect(source).not.toContain('<span aria-hidden="true">·</span>')
+    expect(source).toContain('data-testid="calendar-cycle-date"')
     expect(source).not.toContain('border-t border-rose-100')
     expect(source).toContain("? `Day ${cycleDay.day}`")
     expect(source).toContain("`Day ${cycleDay.day} of ${cycleDay.total}`")
+  })
+
+  it('links the date colour to the TODAY label colour through one shared class', () => {
+    const accentValue = /export const TODAY_ACCENT_CLASS = '([^']+)'/.exec(source)?.[1]
+    expect(accentValue).toMatch(/^text-/)
+    const todayLabel = /className=\{?[`"]([^`"]*)[`"]\}?>\s*TODAY\s*</.exec(source)?.[1]
+    const dateSpan = /data-testid="calendar-cycle-date"[^>]*className=\{?[`"]([^`"]*)[`"]/.exec(source)?.[1]
+    expect(todayLabel).toBeTruthy()
+    expect(dateSpan).toBeTruthy()
+    // Both spans must read the shared constant, not a typed copy of its value.
+    expect(todayLabel).toContain('${TODAY_ACCENT_CLASS}')
+    expect(dateSpan).toContain('${TODAY_ACCENT_CLASS}')
+    expect(todayLabel).not.toContain(accentValue!)
+    expect(dateSpan).not.toContain(accentValue!)
+    const accentTokens = (cls: string) =>
+      cls
+        .replace('${TODAY_ACCENT_CLASS}', accentValue!)
+        .split(/\s+/)
+        .filter((token) => token.startsWith('text-gray') || token === accentValue)
+    expect(accentTokens(todayLabel!)).toEqual(accentTokens(dateSpan!))
+    expect(accentTokens(dateSpan!)).toContain(accentValue)
   })
 
   it('rounds month-tint corners without sharp L-shaped wraps', () => {

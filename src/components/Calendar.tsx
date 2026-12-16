@@ -32,6 +32,9 @@ import type { DayShape, MonthTintSeg } from '../lib/rangeStyle'
 import { beginEdit, commitEdit, deleteRange, editAnchorWeek, extendEditRange, moveEnd, moveStart, runBoundsAt } from '../lib/editRange'
 import type { EditRange } from '../lib/editRange'
 
+/** Shared accent for the TODAY label and the cycle-panel date text (spec 3: colours must match). */
+export const TODAY_ACCENT_CLASS = 'text-gray-800'
+
 export interface UndoState {
   entries: import('../types').DayEntry[]
   message: string
@@ -921,7 +924,7 @@ export default function Calendar({
                         </span>
                       )}
                       {isToday && (
-                        <span className="pointer-events-none absolute left-1/2 -top-0.5 z-10 -translate-x-1/2 text-[9px] font-extrabold leading-none text-gray-800">
+                        <span className={`pointer-events-none absolute left-1/2 -top-0.5 z-10 -translate-x-1/2 text-[9px] font-extrabold leading-none ${TODAY_ACCENT_CLASS}`}>
                           TODAY
                         </span>
                       )}
@@ -996,10 +999,11 @@ export default function Calendar({
       <div className="border-t border-gray-200 pt-3">
         <div
           data-testid="calendar-cycle-day"
-          className="flex items-center justify-center gap-2 px-4 text-center text-sm font-bold text-ink-soft"
+          className="flex flex-col items-start gap-0.5 px-4 text-left text-sm font-bold text-ink-soft"
         >
-          <span data-testid="calendar-cycle-date">{fmtDay(displayedDate)}</span>
-          <span aria-hidden="true">·</span>
+          <span data-testid="calendar-cycle-date" className={`text-xl font-extrabold ${TODAY_ACCENT_CLASS}`}>
+            {fmtDay(displayedDate)}
+          </span>
           <span>
             {cycleDay
               ? cycleDay.total === null
