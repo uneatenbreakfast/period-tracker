@@ -1,5 +1,11 @@
 # Build & deploy Bloom SPA to GitHub Pages on push to main.
 # Rebuilds from source in CI (no reliance on committed dist/).
+#
+# Build/upload and deploy are two separate jobs on purpose. When deploy-pages
+# runs in the same job right after upload-pages-artifact, its artifact lookup
+# can see the run's artifact list before the new artifact is listed, and fail
+# with: No artifacts named "github-pages" were found.
+# See https://github.com/actions/deploy-pages/issues/451
 name: Build & deploy to Pages
 
 on:
@@ -23,10 +29,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -56,6 +59,13 @@ jobs:
         with:
           path: ./dist
 
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
