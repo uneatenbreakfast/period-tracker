@@ -26,7 +26,7 @@ import {
   SLOP_PX,
 } from '../lib/rangeDrag'
 import type { RangeDrag } from '../lib/rangeDrag'
-import { TINT_RADIUS_PX, cellFillClass, cellFillStyle, cellHighlightClass, cellHighlightStyle, cellLayoutClass, dragShape, fertileRunStyle, isTintMonth, monthTintSegments, runShape, selectionRingColor } from '../lib/rangeStyle'
+import { TINT_RADIUS_PX, cellFillClass, cellFillStyle, cellHighlightClass, cellHighlightStyle, cellLayoutClass, dragShape, fertileOverlapStyle, fertileRunStyle, isTintMonth, monthTintSegments, runShape, selectionRingColor } from '../lib/rangeStyle'
 import { saturate, darken, desaturate } from '../lib/color'
 import type { DayShape, MonthTintSeg } from '../lib/rangeStyle'
 import { beginEdit, commitEdit, deleteRange, editAnchorWeek, extendEditRange, moveEnd, moveStart, runBoundsAt } from '../lib/editRange'
@@ -893,6 +893,14 @@ export default function Calendar({
                             ...cellHighlightStyle(shape),
                           }}
                           className={`pointer-events-none ${cellHighlightClass(shape, shapeOrigin)}`}
+                        />
+                      ) : null}
+                      {shapeOrigin === 'period' && fertileShape ? (
+                        <span
+                          aria-hidden
+                          data-testid="calendar-fertile-overlap"
+                          style={fertileOverlapStyle(fertileShape, calStyle.fertile)}
+                          className={`pointer-events-none ${cellHighlightClass(fertileShape, 'fertile')}`}
                         />
                       ) : null}
                       {(ovulationRingColor || (isSelected && selRingColor)) ? (
