@@ -236,6 +236,19 @@ export function fertileRunStyle(shape: DayShape, color: string): React.CSSProper
   return { backgroundColor: color, borderRadius: 0 }
 }
 
+/**
+ * Fertile overlay for a day that belongs to BOTH the period run and the
+ * fertile/ovulation run (period end overlaps ovulation window). The period
+ * strip keeps its own shape; this overlay paints the fertile run's fading
+ * blue strip on top in `multiply` blend mode, so the two colours blend into
+ * a deeper purple where both runs meet, while the faded blue edge still
+ * dissolves into the cell. Without it the period strip hid the fertile strip
+ * completely on overlap days.
+ */
+export function fertileOverlapStyle(shape: DayShape, color: string): React.CSSProperties {
+  return { ...fertileRunStyle(shape, color), mixBlendMode: 'multiply' }
+}
+
 /** Soft ring shade for the ovulation dot — the fill lightened ~55% to white. */
 export function ovulationRing(style: CalendarStyle): string {
   return lighten(style.ovulation, 0.55)

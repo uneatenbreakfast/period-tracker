@@ -6,6 +6,7 @@ import {
   cellHighlightStyle,
   cellLayoutClass,
   dragShape,
+  fertileOverlapStyle,
   fertileRunStyle,
   isTintMonth,
   monthScoopClass,
@@ -382,6 +383,34 @@ describe('fertileRunStyle', () => {
     expect(fertileRunStyle('middle', '#99d6f2')).toEqual({
       backgroundColor: '#99d6f2',
       borderRadius: 0,
+    })
+  })
+})
+
+describe('fertileOverlapStyle', () => {
+  it('keeps the fertile fade gradient and multiplies it over the period strip', () => {
+    expect(fertileOverlapStyle('start', '#99d6f2')).toEqual({
+      backgroundImage:
+        'linear-gradient(to right, rgba(153, 214, 242, 0) 0%, rgba(153, 214, 242, 1) 100%)',
+      borderRadius: 0,
+      mixBlendMode: 'multiply',
+    })
+  })
+
+  it('fades the overlap edge on the fertile run end too', () => {
+    expect(fertileOverlapStyle('end', '#99d6f2')).toEqual({
+      backgroundImage:
+        'linear-gradient(to right, rgba(153, 214, 242, 1) 0%, rgba(153, 214, 242, 0) 100%)',
+      borderRadius: 0,
+      mixBlendMode: 'multiply',
+    })
+  })
+
+  it('blends a solid interior overlap day with multiply', () => {
+    expect(fertileOverlapStyle('middle', '#99d6f2')).toEqual({
+      backgroundColor: '#99d6f2',
+      borderRadius: 0,
+      mixBlendMode: 'multiply',
     })
   })
 })

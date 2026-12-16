@@ -29,6 +29,12 @@ describe('calendar ovulation marker', () => {
     expect(rangeStyleSource).toContain("linear-gradient(to right, ${clear} 0%, ${solid} 100%)")
   })
 
+  it('blends the fertile strip over the period strip on overlap days', () => {
+    expect(source).toContain("shapeOrigin === 'period' && fertileShape")
+    expect(source).toContain('fertileOverlapStyle(fertileShape, calStyle.fertile)')
+    expect(rangeStyleSource).toContain("mixBlendMode: 'multiply'")
+  })
+
   it('renders today as the same selection circle used by selected days', () => {
     expect(source).toContain('const selRingColor = isSelected || isToday')
     expect(source).toContain('{isToday && !isSelected ? (')
