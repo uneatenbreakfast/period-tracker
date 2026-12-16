@@ -5,6 +5,7 @@ import DaySheet from './components/DaySheet'
 import HistoryCard from './components/HistoryCard'
 import MenstrualHealthCard from './components/MenstrualHealthCard'
 import SettingsCard from './components/SettingsCard'
+import SummaryStageCard from './components/SummaryStageCard'
 import TrendsCard from './components/TrendsCard'
 import { todayISO } from './lib/dates'
 import { predictNext } from './lib/cycle'
@@ -501,7 +502,9 @@ export default function App() {
           ref={setMainRef}
           data-testid="summary-tab"
           className="flex flex-col gap-4"
-        />
+        >
+          <SummaryStageCard entries={snap.entries} settings={snap.settings} today={todayISO()} />
+        </main>
       ) : tab === 'trends' ? (
         <main ref={setMainRef} className="flex flex-col gap-4">
           <TrendsCard snap={snap} settings={snap.settings} />

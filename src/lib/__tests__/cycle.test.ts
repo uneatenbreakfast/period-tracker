@@ -16,6 +16,7 @@ import {
   cycleLengths,
   cycleTrends,
   detectCycles,
+  expectedPeriodLength,
   forecastWindow,
   isPeriodDay,
   predictNext,
@@ -227,6 +228,19 @@ describe('cycleDayInfo', () => {
       prevEnd = s.end
     }
     expect(info.segments[0].end).toBe(10)
+  })
+
+  it('expectedPeriodLength averages the completed periods the caller passes', () => {
+    // Completed periods of 4 and 6 days; the newest cycle is the running period.
+    const entries = [
+      ...['2026-01-03', '2026-01-04', '2026-01-05', '2026-01-06'].map((d) => day(d)),
+      ...Array.from({ length: 6 }, (_, i) => addDays('2026-01-31', i)).map((d) => day(d)),
+      day('2026-02-28'),
+    ]
+    const cycles = detectCycles(entries)
+    expect(expectedPeriodLength(cycles.slice(0, -1))).toBe(5)
+    // No completed period → the default period length.
+    expect(expectedPeriodLength([])).toBe(DEFAULT_PERIOD_LENGTH)
   })
 })
 

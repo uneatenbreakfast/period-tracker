@@ -1,85 +1,25 @@
 import { useMemo } from 'react'
 import type { CalendarStyle, Prediction, Settings, Snapshot } from '../types'
-import { cycleDayInfo, type CycleDayInfo, type CyclePhase } from '../lib/cycle'
+import { cycleDayInfo, type CycleDayInfo } from '../lib/cycle'
 import { diffDays, todayISO } from '../lib/dates'
+import { ringPhaseColor } from '../lib/ringColor'
 import { getEntry } from '../lib/storage'
 import { formatShort } from '../lib/ui'
+import CycleRing, { DROP_PATH, RING_TRACK_COLOR, type CycleRingArc } from './CycleRing'
 
 // Phase strokes are user-pickable (BLOOM-0023) — mapped from CalendarStyle.
 // Track + position dot stay fixed chrome.
-const TRACK_COLOR = '#f2e7e3' // unfilled ring track
-
-const SIZE = 120
-const CENTER = SIZE / 2
-const RADIUS = 46
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+const STROKE = 10
 const SEGMENT_GAP = 2.5
 
-/** Map a cycle phase to its user-pickable color. Period reuses the calendar period color. */
-function phaseColor(phase: CyclePhase, style: CalendarStyle): string {
-  switch (phase) {
-    case 'period':
-      return style.period
-    case 'follicular':
-      return style.ringFollicular
-    case 'ovulation':
-      return style.ringOvulation
-    case 'luteal':
-      return style.ringLuteal
-  }
-}
-
-function CycleRing({ info, style }: { info: CycleDayInfo | null; style: CalendarStyle }) {
-  const total = info?.cycleLength ?? 1
-  const segments = info?.segments ?? []
-
-  let offset = 0
-  const arcs = segments.map((s) => {
-    const frac = (s.end - s.start) / total
-    const dash = Math.max(frac * CIRCUMFERENCE - SEGMENT_GAP, 0)
-    const el = (
-      <circle
-        key={s.phase}
-        cx={CENTER}
-        cy={CENTER}
-        r={RADIUS}
-        fill="none"
-        stroke={phaseColor(s.phase, style)}
-        strokeWidth={10}
-        strokeLinecap="round"
-        strokeDasharray={`${dash} ${CIRCUMFERENCE - dash}`}
-        strokeDashoffset={-offset}
-        transform={`rotate(-90 ${CENTER} ${CENTER})`}
-      />
-    )
-    offset += frac * CIRCUMFERENCE
-    return el
-  })
-
-  const day = info?.dayInCycle
-  const angle = day !== undefined ? (day / total) * 2 * Math.PI - Math.PI / 2 : null
-  const dot =
-    angle === null ? null : (
-      <circle
-        cx={CENTER + RADIUS * Math.cos(angle)}
-        cy={CENTER + RADIUS * Math.sin(angle)}
-        r={5}
-        fill="#57424e" // ink — current position
-        stroke="#fff"
-        strokeWidth={2}
-      />
-    )
-
-  return (
-    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="h-28 w-28 shrink-0" aria-label="Cycle progress ring">
-      <circle cx={CENTER} cy={CENTER} r={RADIUS} fill="none" stroke={TRACK_COLOR} strokeWidth={10} />
-      {arcs}
-      <svg x={-14} y={-14} viewBox="0 0 24 24" className="h-3 w-3" fill="#d96f93" aria-hidden>
-        <path d="M12 2c.5 4.5 5.5 8.5 5.5 13a5.5 5.5 0 0 1-11 0C6.5 10.5 11.5 6.5 12 2z" />
-      </svg>
-      {dot}
-    </svg>
-  )
+/** All four phases of the cycle as ring arcs, in the user's phase colors. */
+function ringArcs(info: CycleDayInfo | null, style: CalendarStyle): CycleRingArc[] {
+  return (info?.segments ?? []).map((s) => ({
+    key: s.phase,
+    start: s.start,
+    end: s.end,
+    color: ringPhaseColor(s.phase, style, 'phases'),
+  }))
 }
 
 interface MenstrualHealthCardProps {
@@ -156,7 +96,18 @@ export default function MenstrualHealthCard({
             </button>
           )}
         </div>
-        <CycleRing info={info} style={settings.style} />
+        <CycleRing
+          info={info}
+          arcs={ringArcs(info, settings.style)}
+          trackColor={RING_TRACK_COLOR}
+          stroke={STROKE}
+          gap={SEGMENT_GAP}
+          label="Cycle progress ring"
+        >
+          <svg x={-14} y={-14} viewBox="0 0 24 24" className="h-3 w-3" fill="#d96f93" aria-hidden>
+            <path d={DROP_PATH} />
+          </svg>
+        </CycleRing>
       </div>
 
       <div className="mt-4 flex flex-col gap-2 border-t border-rose-50 pt-3">

@@ -70,6 +70,8 @@ describe('Summary tab render branch', () => {
     const summaryBranch = appSource.slice(summaryAt, trendsAt)
     expect(summaryBranch).toContain('data-testid="summary-tab"')
     expect(summaryBranch).toContain('ref={setMainRef}')
+    expect(summaryBranch).toContain('<SummaryStageCard')
+    expect(summaryBranch).toContain('entries={snap.entries}')
     expect(summaryBranch).not.toContain('<Calendar')
     expect(summaryBranch).not.toContain('<TrendsCard')
   })

@@ -102,6 +102,23 @@ export function averagePeriodLength(cycles: CycleEvent[], defaultPeriodLength: n
   return Math.round(cycles.reduce((sum, c) => sum + c.length, 0) / cycles.length)
 }
 
+/**
+ * Expected length of a period, for a countdown to the period end. The caller
+ * passes COMPLETED periods only — never the period being predicted (the last
+ * cycle of detectCycles when that period is still running). A running period's
+ * logged day count grows every day, so including it would shrink its own
+ * prediction, and a countdown measured against the logged length would be 0 on
+ * the last logged day. Falls back to the user's default period length when no
+ * completed period exists.
+ */
+export function expectedPeriodLength(
+  completedCycles: CycleEvent[],
+  defaultPeriodLength: number = DEFAULT_PERIOD_LENGTH,
+): number {
+  if (completedCycles.length === 0) return defaultPeriodLength
+  return averagePeriodLength(completedCycles, defaultPeriodLength) ?? defaultPeriodLength
+}
+
 /** One row of the trends/cycles list. Oldest first (same order as detectCycles). */
 export interface CycleTrendRow {
   /** First logged period day of the cycle */
