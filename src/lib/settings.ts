@@ -2,14 +2,14 @@ import type { CalendarStyle, Settings } from '../types'
 
 /** Bloom's PRD pastel palette (index.css @theme) — the shipped defaults. */
 export const DEFAULT_CALENDAR_STYLE: CalendarStyle = {
-  period: '#f2318c', // Fitbit period pink (calendar + trends bars)
-  predicted: '#e89db9', // rose-300 (dashed outline)
-  fertile: '#99d6f2', // light blue (calendar fertile/ovulation-day background)
-  ovulation: '#9ca3af', // gray-400
+  period: '#f2318e', // period pink (calendar + trends bars)
+  predictedBg: '#fbc0dc', // light pink (predicted period background)
+  fertile: '#9ad6f2', // light blue (fertile/ovulation band background)
+  ovulation: '#4bb7e8', // ovulation day background
 
   monthTint: '#eff0f2', // light gray wash behind alternating months
-  trendFertile: '#99d6f2', // Fitbit fertile-window blue (trends bars)
-  trendOvulation: '#4bb5e5', // marker circle on cycle bars (reference blue)
+  trendFertile: '#9ad6f2', // fertile-window blue (trends bars, follows fertile)
+  trendOvulation: '#4bb7e8', // marker circle on cycle bars
   ringFollicular: '#e5e7eb', // gray-200
   ringOvulation: '#f4a88e', // peach-400
   ringLuteal: '#e5e7eb', // gray-200 — predicted-period ring days match follicular track
@@ -31,6 +31,21 @@ export const SETTINGS_LIMITS = {
 
 const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i
 
+/** Old shipped calendar defaults → migrate a stored value to the current default. */
+const LEGACY_SHIPPED_DEFAULTS: Partial<Record<keyof CalendarStyle, string[]>> = {
+  period: ['#f2318c'],
+  fertile: ['#99d6f2'],
+  ovulation: ['#9ca3af'],
+  trendFertile: ['#99d6f2'],
+  trendOvulation: ['#4bb5e5'],
+}
+
+/** Old shipped predicted-period OUTLINE color — not a real background pick. */
+const LEGACY_PREDICTED_OUTLINE = '#e89db9'
+
+/** Old colored/default tints that migrate to the shipped neutral gray. */
+const LEGACY_MONTH_TINTS = ['#e0d6f2', '#dfe3e8', '#eef0f2', '#8ac9e6', '#5bbce8']
+
 /** Expand a 3-digit short hex (`#abc`) into full `#aabbcc`. */
 function expandHex(short: string): string {
   return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`
@@ -46,7 +61,7 @@ export function sanitizeCalendarStyle(raw: Partial<CalendarStyle> | null | undef
   if (!raw || typeof raw !== 'object') return out
   for (const key of [
     'period',
-    'predicted',
+    'predictedBg',
     'fertile',
     'ovulation',
     'monthTint',
@@ -57,13 +72,23 @@ export function sanitizeCalendarStyle(raw: Partial<CalendarStyle> | null | undef
     'ringLuteal',
   ] as const) {
     const v = raw[key]
-    // Migrate old colored/default tints to the shipped neutral gray.
-    const LEGACY_MONTH_TINTS = ['#e0d6f2', '#dfe3e8', '#eef0f2', '#8ac9e6', '#5bbce8']
-    const isLegacyTint = key === 'monthTint' && typeof v === 'string' && LEGACY_MONTH_TINTS.includes(v.toLowerCase())
-    const isLegacyGreenPredictedRing = key === 'ringLuteal' && typeof v === 'string' && v.toLowerCase() === '#8fae8b'
-    if (typeof v === 'string' && HEX_RE.test(v) && !isLegacyTint && !isLegacyGreenPredictedRing) {
-      out[key] = v.length === 4 ? expandHex(v.toLowerCase()) : v.toLowerCase()
+    const lower = typeof v === 'string' ? v.toLowerCase() : ''
+    const isLegacyTint = key === 'monthTint' && LEGACY_MONTH_TINTS.includes(lower)
+    const isLegacyGreenPredictedRing = key === 'ringLuteal' && lower === '#8fae8b'
+    const isLegacyDefault = LEGACY_SHIPPED_DEFAULTS[key]?.includes(lower) ?? false
+    if (typeof v === 'string' && HEX_RE.test(v) && !isLegacyTint && !isLegacyGreenPredictedRing && !isLegacyDefault) {
+      out[key] = v.length === 4 ? expandHex(lower) : lower
     }
+  }
+  // Migrate a stored predicted-period OUTLINE color into the background
+  // setting, unless it is the old shipped outline default (every snapshot
+  // saved that value) — legacy snapshots get the new default background.
+  const legacyPredicted = (raw as { predicted?: unknown }).predicted
+  const hasPredictedBg = typeof raw.predictedBg === 'string' && HEX_RE.test(raw.predictedBg)
+  if (!hasPredictedBg && typeof legacyPredicted === 'string' && HEX_RE.test(legacyPredicted)) {
+    const lower = legacyPredicted.toLowerCase()
+    const norm = lower.length === 4 ? expandHex(lower) : lower
+    if (norm !== LEGACY_PREDICTED_OUTLINE) out.predictedBg = norm
   }
   return out
 }

@@ -26,8 +26,7 @@ import {
   SLOP_PX,
 } from '../lib/rangeDrag'
 import type { RangeDrag } from '../lib/rangeDrag'
-import { TINT_RADIUS_PX, cellFillClass, cellFillStyle, cellHighlightClass, cellHighlightStyle, cellLayoutClass, dragShape, fertileOverlapStyle, fertileRunStyle, isTintMonth, monthTintSegments, runShape, selectionRingColor } from '../lib/rangeStyle'
-import { saturate, darken, desaturate } from '../lib/color'
+import { TINT_RADIUS_PX, cellFillClass, cellFillStyle, cellHighlightClass, cellHighlightStyle, cellLayoutClass, dragShape, fertileOverlapStyle, fertileRunStyle, isTintMonth, monthTintSegments, ovulationSelectionRingColor, runShape, selectionRingColor } from '../lib/rangeStyle'
 import type { DayShape, MonthTintSeg } from '../lib/rangeStyle'
 import { beginEdit, commitEdit, deleteRange, editAnchorWeek, extendEditRange, moveEnd, moveStart, runBoundsAt } from '../lib/editRange'
 import type { EditRange } from '../lib/editRange'
@@ -716,8 +715,8 @@ export default function Calendar({
                     : predictedShape ? 'predicted'
 
                     : undefined
-                  // Range overlays use same inset geometry for period, fertile
-                  // and predicted strips. Predicted keeps dashed outline.
+                  // Range overlays use the same inset geometry for period,
+                  // fertile and predicted strips.
                   const isToday = cell.iso === today
                   const isSelected = cell.iso === selectedDate
                   // Superscript month tag on the 1st of every month (e.g. “AUG 1”
@@ -752,18 +751,26 @@ export default function Calendar({
                   // Selected ring: ONE marker geometry for every selected
                   // day — a fixed 32px inner circle around the day number —
                   // so selection reads the same whatever the cell holds.
-                  // Cells on a solid fill (period/fertile runs, drag
-                  // preview) draw an INVERTED shade that contrasts with that
-                  // fill; plain and dashed-predicted cells draw the static
-                  // rose shade. (A full-cell box outline can't mark strip
+                  // Cells on a solid fill (period/fertile/predicted runs,
+                  // drag preview) draw an INVERTED shade that contrasts with
+                  // that fill; plain cells draw the static rose shade. (A full-cell box outline can't mark strip
                   // cells — it would be a square bracket slicing across the
                   // capsule.)
                   const selRingColor = isSelected || isToday
                     ? selectionRingColor(shape, shapeOrigin, calStyle)
                     : null
-                  // Ovulation day uses fertile-window blue, with extra saturation
-                  // so filled marker reads as same category, stronger emphasis.
-                  const ovulationRingColor = isOvulation ? saturate(calStyle.fertile, 0.25) : null
+                  // Ovulation day uses its own background color setting.
+                  const ovulationRingColor = isOvulation ? calStyle.ovulation : null
+                  // A selected ovulation day keeps its fill AND draws the
+                  // selection ring on top (same 30px circle geometry as every
+                  // other selected day), so selection stays visible there.
+                  const selectionBorderColor = ovulationRingColor
+                    ? isSelected
+                      ? ovulationSelectionRingColor(calStyle)
+                      : null
+                    : isSelected
+                      ? selRingColor
+                      : null
                   if (!cell.inMonth) cls += ' hover:bg-rose-50'
 
                   const grip = <span aria-hidden className="relative z-20 h-4 w-1 rounded-full bg-white/80" />
@@ -870,31 +877,23 @@ export default function Calendar({
                       style={fillStyle}
                       aria-label={cell.iso}
                     >
-                      {shape && shapeOrigin !== 'predicted' ? (
+                      {shape ? (
                         <span
+                          data-origin={shapeOrigin}
                           aria-hidden
-                          style={{
-                            ...(shapeOrigin === 'fertile'
-                              ? fertileRunStyle(shape, calStyle.fertile)
+                          style={
+                            shapeOrigin === 'fertile'
+                              ? // Fertile runs fade at both ends, so the gradient fill
+                                // stays and only the text shade comes from cellFillStyle.
+                                {
+                                  ...fertileRunStyle(shape, calStyle.fertile),
+                                  color: cellFillStyle(shape, false, false, false, calStyle, shapeOrigin).color,
+                                }
                               : {
-                                  backgroundColor: calStyle.period,
+                                  ...cellFillStyle(shape, false, false, false, calStyle, shapeOrigin),
                                   ...cellHighlightStyle(shape),
-                                }),
-                            ...(shapeOrigin === 'fertile'
-                              ? { color: darken(calStyle.fertile, 0.42) }
-                              : {}),
-                          }}
-                          className={`pointer-events-none ${cellHighlightClass(shape, shapeOrigin)}`}
-                        />
-                      ) : shape && shapeOrigin === 'predicted' ? (
-                        <span
-                          aria-hidden
-                          style={{
-                            backgroundColor: desaturate(calStyle.period, 0.35),
-                            borderColor: calStyle.predicted,
-                            color: calStyle.predicted,
-                            ...cellHighlightStyle(shape),
-                          }}
+                                }
+                          }
                           className={`pointer-events-none ${cellHighlightClass(shape, shapeOrigin)}`}
                         />
                       ) : null}
@@ -906,12 +905,16 @@ export default function Calendar({
                           className={`pointer-events-none ${cellHighlightClass(fertileShape, 'fertile')}`}
                         />
                       ) : null}
-                      {(ovulationRingColor || (isSelected && selRingColor)) ? (
+                      {(ovulationRingColor || selectionBorderColor) ? (
                         <span
                           data-testid={ovulationRingColor ? 'calendar-ovulation-ring' : undefined}
+                          data-selection-ring={selectionBorderColor ? 'true' : undefined}
                           aria-hidden
-                          className={`pointer-events-none absolute inset-0 z-[2] m-auto h-[1.875rem] w-[1.875rem] rounded-full ${ovulationRingColor ? 'text-white' : 'border-2'}`}
-                          style={ovulationRingColor ? { backgroundColor: ovulationRingColor } : { borderColor: selRingColor! }}
+                          className={`pointer-events-none absolute inset-0 z-[2] m-auto h-[1.875rem] w-[1.875rem] rounded-full ${ovulationRingColor ? '' : 'border-2'} ${selectionBorderColor ? 'border-2' : ''}`}
+                          style={{
+                            ...(ovulationRingColor ? { backgroundColor: ovulationRingColor } : {}),
+                            ...(selectionBorderColor ? { borderColor: selectionBorderColor } : {}),
+                          }}
                         />
                       ) : null}
                       {editHandle === 'start' ? grip : null}

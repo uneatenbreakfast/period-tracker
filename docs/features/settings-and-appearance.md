@@ -14,7 +14,7 @@ Tune the prediction defaults (cycle length, period length), the first weekday, a
 3. **Change the first weekday:** Click the switch `[data-testid="settings-week-start-toggle"]` -> verify `aria-checked` flips and the weekday strip `[data-calendar-weekdays]` reorders (`Sun … Sat` vs `Mon … Sun`).
 4. **Open the colour picker:** Click a swatch such as `[data-testid="settings-style-period-input"]` -> verify a dialog (`role=dialog`, `aria-label="Period color"`) opens with the HSV box, hue bar, hex field and palette chips.
 5. **Pick a colour:** Drag inside `[data-testid="color-picker-sv"]` or `[data-testid="color-picker-hue"]`, or click a preset `[data-testid="color-picker-preset-<hex>"]` -> verify the swatch updates live and the calendar re-tints immediately (no save step).
-6. **Type a hex code:** Enter `#f2318c` (or shorthand `#f28`) into `[data-testid="color-picker-hex-input"]` -> verify the value commits when it matches `#rgb` / `#rrggbb`.
+6. **Type a hex code:** Enter `#f2318e` (or shorthand `#f28`) into `[data-testid="color-picker-hex-input"]` -> verify the value commits when it matches `#rgb` / `#rrggbb`.
 7. **Close the picker:** Click `Done` or the `role=button[name="Close"]` ✕, or click the backdrop -> verify the dialog unmounts and the chosen colour is kept.
 
 ## Key Selectors & Endpoints
@@ -22,14 +22,14 @@ Tune the prediction defaults (cycle length, period length), the first weekday, a
 - **Steppers:** `[data-testid="settings-cycle-length"]`, `-minus`, `-value`, `-plus`; `[data-testid="settings-period-length"]`, `-minus`, `-value`, `-plus`
 - **Week start switch:** `[data-testid="settings-week-start-toggle"]` (`role=switch`, `aria-checked`)
 - **Colour rows:** `[data-testid="settings-style-<key>"]`; swatch buttons `[data-testid="settings-style-<key>-input"]` with `aria-label="Change <Label> color"`
-- **Colour keys:** `period`, `predicted`, `fertile`, `ovulation`, `monthTint`, `trendFertile`, `trendOvulation`, `ringFollicular`, `ringOvulation`, `ringLuteal`
+- **Colour keys:** `period`, `predictedBg`, `fertile`, `ovulation`, `monthTint`, `trendFertile`, `trendOvulation`, `ringFollicular`, `ringOvulation`, `ringLuteal`
 - **Picker dialog:** `role=dialog[name="<Label> color"]` (portaled to `document.body`)
 - **Picker controls:** `[data-testid="color-picker-sv"]`, `[data-testid="color-picker-hue"]`, `[data-testid="color-picker-hex-input"]`, `[data-testid="color-picker-preset-<hex>"]`
 - **Persistence:** `localStorage["bloom.snapshot.v1"]` (settings live in the same blob as entries)
 
 ## Edge Cases & Traps
 - Colour changes commit **on every pointer move** — a single click on a swatch already persists. There is no Save/Cancel, only `Done`.
-- Two different fields are both labelled `Ovulation` (calendar dot and health ring), so `aria-label="Change Ovulation color"` is ambiguous. Use the `data-testid` (`settings-style-ovulation-input` vs `settings-style-ringOvulation-input`).
+- Two different fields are both labelled `Ovulation` (calendar day and health ring), so `aria-label="Change Ovulation color"` is ambiguous. Use the `data-testid` (`settings-style-ovulation-input` vs `settings-style-ringOvulation-input`).
 - The picker is rendered through `createPortal` into `document.body`, outside the settings card — scope queries from `body`, not from the tab panel.
 - The picker root also carries `[data-sheet]`, which the calendar swipe handler treats as an interactive surface (swipes there never change tabs).
 - Hex input accepts 3- and 6-digit values, upper or lower case; invalid text is ignored (no error message) and resets to the current colour on blur.

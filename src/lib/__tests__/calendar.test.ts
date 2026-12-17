@@ -13,15 +13,26 @@ describe('calendar ovulation marker', () => {
     expect(source).not.toContain('right-0.5 top-0.5 z-20')
   })
 
-  it('renders ovulation days as filled darker-blue circles', () => {
-    expect(source).toContain("className={`pointer-events-none absolute inset-0 z-[2] m-auto h-[1.875rem] w-[1.875rem] rounded-full ${ovulationRingColor ? 'text-white' : 'border-2'}`}")
+  it('renders ovulation days as filled darker-blue circles, ringed when selected', () => {
+    expect(source).toContain("m-auto h-[1.875rem] w-[1.875rem] rounded-full ${ovulationRingColor ? '' : 'border-2'} ${selectionBorderColor ? 'border-2' : ''}")
     expect(source).toContain('backgroundColor: ovulationRingColor')
     expect(source).not.toContain('style={{ borderColor: ovulationRingColor ?? selRingColor! }}')
+    // A selected ovulation day keeps its fill and adds the same selection
+    // ring geometry every other selected day uses, inverted against that fill.
+    expect(source).toContain('const selectionBorderColor = ovulationRingColor')
+    expect(source).toContain('ovulationSelectionRingColor(calStyle)')
+    expect(source).toContain('borderColor: selectionBorderColor')
+    expect(source).toContain("data-selection-ring={selectionBorderColor ? 'true' : undefined}")
   })
 
-  it('derives ovulation circle from fertile background with extra saturation', () => {
-    expect(source).toContain("const ovulationRingColor = isOvulation ? saturate(calStyle.fertile, 0.25) : null")
-    expect(source).toContain("import { saturate, darken, desaturate } from '../lib/color'")
+  it('uses the ovulation background setting for the ovulation circle', () => {
+    expect(source).toContain('const ovulationRingColor = isOvulation ? calStyle.ovulation : null')
+    // Strip fill and text shade are derived in cellFillStyle (rangeStyle), so
+    // Calendar must not derive its own shade.
+    expect(source).toContain('cellFillStyle(shape, false, false, false, calStyle, shapeOrigin)')
+    expect(source).not.toContain('darken(')
+    expect(source).not.toContain('saturate(')
+    expect(source).not.toContain('desaturate(')
   })
 
   it('fades the fertile/ovulation strip ends instead of using rounded caps', () => {
@@ -82,10 +93,13 @@ describe('calendar ovulation marker', () => {
     // No legend exists, so a legend probe would report a permanent false state.
     expect(diag).not.toContain('data-legend')
     expect(diag).not.toContain('results.legend')
-    // Predicted days draw the dashed outline on the inset strip span, not on the
+    // Predicted days draw the solid fill on the inset strip span, not on the
     // day button, so the count must read the descendant.
-    expect(diag).toContain("b.querySelector('.border-dashed')")
+    expect(diag).toContain('b.querySelector(\'[data-origin="predicted"]\')')
     expect(diag).not.toContain("b.className.includes('border-dashed')")
+    // No dashed outline exists any more, so no probe may still look for it.
+    expect(diag).not.toContain('border-dashed')
+    expect(diag).not.toContain('totalDashedCells')
   })
 
   it('shows current day of cycle below the calendar grid', () => {
@@ -169,9 +183,14 @@ describe('calendar ovulation marker', () => {
     )
   })
 
-  it('keeps pink dotted borders for predicted calendar days without black borders', () => {
-    expect(rangeStyleSource).toContain('border-dashed')
-    expect(source).toContain('borderColor: calStyle.predicted')
+  it('fills predicted calendar days with the predicted background, no dashed outline', () => {
+    expect(rangeStyleSource).not.toContain('border-dashed')
+    expect(rangeStyleSource).toContain('backgroundColor: style.predictedBg')
+    // The predicted strip fill is derived by cellFillStyle (single owner), so
+    // the behavioural rangeStyle test covers the colour the user sees.
+    expect(source).toContain('cellFillStyle(shape, false, false, false, calStyle, shapeOrigin)')
+    expect(source).not.toContain('calStyle.predictedBg')
+    expect(source).not.toContain('borderColor: calStyle.predicted')
     expect(source).not.toContain('predictedStripBorder')
   })
 

@@ -148,13 +148,13 @@ const setColor = async (key, hex) => {
   // STEP 6 — Style section exists with the color swatches, all showing the
   // shipped pastel defaults (BLOOM-0022 + BLOOM-0023).
   const DEFAULTS = {
-    period: '#f2318c',
-    predicted: '#e89db9',
-    fertile: '#99d6f2',
-    ovulation: '#9ca3af',
+    period: '#f2318e',
+    predictedBg: '#fbc0dc',
+    fertile: '#9ad6f2',
+    ovulation: '#4bb7e8',
     monthTint: '#eff0f2',
-    trendFertile: '#99d6f2',
-    trendOvulation: '#4bb5e5',
+    trendFertile: '#9ad6f2',
+    trendOvulation: '#4bb7e8',
     ringFollicular: '#e5e7eb',
     ringOvulation: '#f4a88e',
     ringLuteal: '#e5e7eb',
@@ -172,7 +172,7 @@ const setColor = async (key, hex) => {
   else fail('hex boxes still present: ' + hexBoxCount);
 
   await openPicker('period');
-  if ((await modalHexValue()) === 'f2318c') ok('period modal hex shows f2318c');
+  if ((await modalHexValue()) === 'f2318e') ok('period modal hex shows f2318e');
   else fail('period modal hex wrong: ' + (await modalHexValue()));
   if ((await page.isVisible('[data-testid="color-picker-sv"]')) && (await page.isVisible('[data-testid="color-picker-hue"]')))
     ok('modal has SV box + hue bar');

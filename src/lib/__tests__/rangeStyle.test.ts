@@ -10,14 +10,14 @@ import {
   fertileRunStyle,
   isTintMonth,
   monthScoopClass,
-  ovulationRing,
+  ovulationSelectionRingColor,
   runShape,
   SELECTION_RING_PLAIN,
   selectionRingColor,
   TINT_RADIUS_PX,
 } from '../rangeStyle'
 import { DEFAULT_CALENDAR_STYLE } from '../settings'
-import { darken, desaturate } from '../color'
+import { darken } from '../color'
 
 describe('month tint corner scale', () => {
   it('uses compact white corner cutouts', () => {
@@ -157,12 +157,11 @@ describe('cellHighlightClass', () => {
   })
 
 
-  it('keeps predicted ranges inset with pink dotted border sides', () => {
-    expect(cellHighlightClass('single', 'predicted')).toContain('inset-y-[8px]')
-    expect(cellHighlightClass('single', 'predicted')).toContain('border border-dashed')
-    expect(cellHighlightClass('start', 'predicted')).toContain('border-y border-l')
-    expect(cellHighlightClass('middle', 'predicted')).toContain('border-y')
-    expect(cellHighlightClass('end', 'predicted')).toContain('border-y border-r')
+  it('predicted ranges use plain strip geometry, no dashed border', () => {
+    expect(cellHighlightClass('single', 'predicted')).toBe(cellHighlightClass('single'))
+    expect(cellHighlightClass('start', 'predicted')).toBe(cellHighlightClass('start'))
+    expect(cellHighlightClass('middle', 'predicted')).not.toContain('border')
+    expect(cellHighlightClass('end', 'predicted')).not.toContain('border')
   })
 })
 
@@ -244,7 +243,7 @@ describe('cellFillStyle', () => {
 
   it('period shape on untinted month: solid period fill, no text color', () => {
     expect(cellFillStyle('start', false, false, false, style)).toEqual({
-      backgroundColor: '#f2318c',
+      backgroundColor: '#f2318e',
     })
   })
 
@@ -254,39 +253,40 @@ describe('cellFillStyle', () => {
 
   it('fertile: fill + darkened text shade', () => {
     expect(cellFillStyle(null, true, false, false, style)).toEqual({
-      backgroundColor: '#99d6f2',
+      backgroundColor: '#9ad6f2',
       color: '#597c8c',
     })
     expect(cellFillStyle('start', false, false, true, style, 'fertile')).toEqual({
-      backgroundColor: '#99d6f2',
+      backgroundColor: '#9ad6f2',
       color: '#597c8c',
     })
   })
 
 
-  it('predicted: period-colored background with lower saturation + dashed border', () => {
+  it('predicted: solid predicted background fill + darkened text', () => {
     expect(cellFillStyle(null, false, true, true, style)).toEqual({
-      backgroundColor: '#f286b9',
-      borderColor: '#e89db9',
-      color: '#e89db9',
+      backgroundColor: '#fbc0dc',
+      color: '#926f80',
     })
     expect(cellFillStyle('middle', false, true, true, style, 'predicted')).toEqual({
-      backgroundColor: '#f286b9',
-      borderColor: '#e89db9',
-      color: '#e89db9',
+      backgroundColor: '#fbc0dc',
+      color: '#926f80',
     })
   })
 
-  it('derives predicted fill from custom period color', () => {
-    const custom = { ...style, period: '#123456' }
-    expect(cellFillStyle(null, false, true, false, custom).backgroundColor).toBe(desaturate('#123456', 0.35))
+  it('derives predicted fill from the predicted background, not the period color', () => {
+    const custom = { ...style, period: '#123456', predictedBg: '#00ff00' }
+    expect(cellFillStyle(null, false, true, false, custom)).toEqual({
+      backgroundColor: '#00ff00',
+      color: darken('#00ff00', 0.42),
+    })
   })
 
   it('custom colors flow through (user-picked)', () => {
     const custom = {
       ...DEFAULT_CALENDAR_STYLE,
       period: '#123456',
-      predicted: '#abcdef',
+      predictedBg: '#abcdef',
       fertile: '#0f0f0f',
       ovulation: '#112233',
     }
@@ -294,9 +294,8 @@ describe('cellFillStyle', () => {
       backgroundColor: '#123456',
     })
     expect(cellFillStyle(null, false, true, false, custom)).toEqual({
-      backgroundColor: desaturate('#123456', 0.35),
-      borderColor: '#abcdef',
-      color: '#abcdef',
+      backgroundColor: '#abcdef',
+      color: darken('#abcdef', 0.42),
     })
     expect(cellFillStyle(null, true, false, false, custom)).toEqual({
       backgroundColor: '#0f0f0f',
@@ -309,13 +308,6 @@ describe('cellFillStyle', () => {
     expect(cellFillStyle(null, false, false, true, style)).toEqual({})
     expect(cellFillStyle(null, false, false, false, style)).toEqual({})
   })
-
-describe('ovulationRing', () => {
-  it('lightens the ovulation color ~55% toward white', () => {
-    expect(ovulationRing(DEFAULT_CALENDAR_STYLE)).toBe('#d2d6db')
-    expect(ovulationRing({ ...DEFAULT_CALENDAR_STYLE, ovulation: '#000000' })).toBe('#8c8c8c')
-  })
-})
 
 describe('selectionRingColor', () => {
   const style = DEFAULT_CALENDAR_STYLE
@@ -337,13 +329,13 @@ describe('selectionRingColor', () => {
   })
 
   it('darkened ring on light fertile/safe fills (never white-on-white)', () => {
-    expect(selectionRingColor('middle', 'fertile', style)).toBe('#3a515c')
+    expect(selectionRingColor('middle', 'fertile', style)).toBe('#3b515c')
 
   })
 
-  it('static rose ring on dashed predicted cells — no solid fill to invert', () => {
-    expect(selectionRingColor('middle', 'predicted', style)).toBe(SELECTION_RING_PLAIN)
-    expect(selectionRingColor('start', 'predicted', style)).toBe(SELECTION_RING_PLAIN)
+  it('inverted ring on the solid predicted fill', () => {
+    expect(selectionRingColor('middle', 'predicted', style)).toBe('#5f4954')
+    expect(selectionRingColor('start', 'predicted', style)).toBe('#5f4954')
   })
 
   it('follows a user-picked light period color (inverts to a dark ring)', () => {
@@ -351,6 +343,20 @@ describe('selectionRingColor', () => {
     expect(selectionRingColor('middle', 'period', custom)).not.toBe('#ffffff')
     const dark = { ...style, period: '#123456' }
     expect(selectionRingColor('middle', 'period', dark)).toBe('#ffffff')
+  })
+})
+
+describe('ovulationSelectionRingColor', () => {
+  const style = DEFAULT_CALENDAR_STYLE
+
+  it('inverts against the default light-blue ovulation fill (dark ring, not the fill)', () => {
+    const ring = ovulationSelectionRingColor(style)
+    expect(ring).not.toBe(style.ovulation)
+    expect(ring).not.toBe('#ffffff')
+  })
+
+  it('white ring on a dark ovulation fill', () => {
+    expect(ovulationSelectionRingColor({ ...style, ovulation: '#123456' })).toBe('#ffffff')
   })
 })
 

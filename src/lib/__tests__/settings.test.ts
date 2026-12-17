@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { CalendarStyle } from '../../types'
 import {
   DEFAULT_CALENDAR_STYLE,
   DEFAULT_SETTINGS,
@@ -79,12 +80,12 @@ describe('sanitizeCalendarStyle', () => {
     expect(
       sanitizeSettings({
         cycleLength: 28,
-        style: { ...DEFAULT_CALENDAR_STYLE, period: '#123456', predicted: '#abcdef', fertile: '#0f0f0f' },
+        style: { ...DEFAULT_CALENDAR_STYLE, period: '#123456', predictedBg: '#abcdef', fertile: '#0f0f0f' },
       }).style,
     ).toEqual({
       ...DEFAULT_CALENDAR_STYLE,
       period: '#123456',
-      predicted: '#abcdef',
+      predictedBg: '#abcdef',
       fertile: '#0f0f0f',
     })
   })
@@ -117,11 +118,10 @@ describe('sanitizeCalendarStyle', () => {
     expect(
       sanitizeCalendarStyle({
         period: '#3366ff',
-        predicted: DEFAULT_CALENDAR_STYLE.predicted,
+        predicted: '#e89db9',
         fertile: DEFAULT_CALENDAR_STYLE.fertile,
         ovulation: DEFAULT_CALENDAR_STYLE.ovulation,
-
-      }),
+      } as unknown as Partial<CalendarStyle>),
     ).toEqual({
       ...DEFAULT_CALENDAR_STYLE,
       period: '#3366ff',
@@ -139,8 +139,47 @@ describe('sanitizeCalendarStyle', () => {
     expect(sanitizeCalendarStyle({ ringLuteal: '#8fae8b' }).ringLuteal).toBe('#e5e7eb')
   })
 
-  it('uses light blue for fertile and ovulation-day calendar backgrounds', () => {
-    expect(DEFAULT_CALENDAR_STYLE.fertile).toBe('#99d6f2')
+  it('uses the shipped calendar defaults', () => {
+    expect(DEFAULT_CALENDAR_STYLE.period).toBe('#f2318e')
+    expect(DEFAULT_CALENDAR_STYLE.predictedBg).toBe('#fbc0dc')
+    expect(DEFAULT_CALENDAR_STYLE.fertile).toBe('#9ad6f2')
+    expect(DEFAULT_CALENDAR_STYLE.ovulation).toBe('#4bb7e8')
+    expect(DEFAULT_CALENDAR_STYLE.trendFertile).toBe('#9ad6f2')
+    expect(DEFAULT_CALENDAR_STYLE.trendOvulation).toBe('#4bb7e8')
+  })
+
+  it('migrates legacy shipped defaults to the new defaults', () => {
+    expect(sanitizeCalendarStyle({ period: '#f2318c' }).period).toBe('#f2318e')
+    expect(sanitizeCalendarStyle({ period: '#F2318C' }).period).toBe('#f2318e')
+    expect(sanitizeCalendarStyle({ fertile: '#99d6f2' }).fertile).toBe('#9ad6f2')
+    expect(sanitizeCalendarStyle({ trendFertile: '#99d6f2' }).trendFertile).toBe('#9ad6f2')
+    expect(sanitizeCalendarStyle({ ovulation: '#9ca3af' }).ovulation).toBe('#4bb7e8')
+    expect(sanitizeCalendarStyle({ trendOvulation: '#4bb5e5' }).trendOvulation).toBe('#4bb7e8')
+    // Explicit custom picks survive.
+    expect(sanitizeCalendarStyle({ period: '#123456' }).period).toBe('#123456')
+    expect(sanitizeCalendarStyle({ ovulation: '#82ccef' }).ovulation).toBe('#82ccef')
+  })
+
+  it('migrates the predicted outline setting to a predicted background', () => {
+    // Legacy outline picked by the user becomes the background fill.
+    expect(
+      sanitizeCalendarStyle({ predicted: '#3366ff' } as unknown as Partial<CalendarStyle>).predictedBg,
+    ).toBe('#3366ff')
+    expect(
+      sanitizeCalendarStyle({ predicted: '#abc' } as unknown as Partial<CalendarStyle>).predictedBg,
+    ).toBe('#aabbcc')
+    // The old shipped outline default is not a real pick.
+    expect(
+      sanitizeCalendarStyle({ predicted: '#e89db9' } as unknown as Partial<CalendarStyle>).predictedBg,
+    ).toBe('#fbc0dc')
+    expect(
+      sanitizeCalendarStyle({ predicted: '#E89DB9' } as unknown as Partial<CalendarStyle>).predictedBg,
+    ).toBe('#fbc0dc')
+    // An explicit predictedBg wins over the legacy key.
+    expect(
+      sanitizeCalendarStyle({ predicted: '#3366ff', predictedBg: '#00ff00' } as unknown as Partial<CalendarStyle>)
+        .predictedBg,
+    ).toBe('#00ff00')
   })
 
   it('monthTint uses light gray #eff0f2, not ovulation blue', () => {

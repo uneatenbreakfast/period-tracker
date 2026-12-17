@@ -158,7 +158,7 @@ const cycles = [
       if (bar.flowerPetalFill === '#ffffff') ok('ovulation marker: white summary flower glyph (like the Summary tab)');
       else fail('flower petal fill wrong: ' + bar.flowerPetalFill);
     } else fail('flower missing');
-    if (bar.markerCircle === 'rgb(75, 181, 229)') ok('marker circle blue (trendOvulation default #4bb5e5)');
+    if (bar.markerCircle === 'rgb(75, 183, 232)') ok('marker circle blue (trendOvulation default #4bb7e8)');
     else fail('marker circle color wrong: ' + bar.markerCircle);
   }
 

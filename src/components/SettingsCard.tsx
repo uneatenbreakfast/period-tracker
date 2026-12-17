@@ -80,9 +80,9 @@ const STYLE_GROUPS: StyleGroup[] = [
     hint: 'Cells, strips and legend swatches.',
     fields: [
       { key: 'period', label: 'Period', hint: 'Period days on the calendar' },
-      { key: 'predicted', label: 'Predicted', hint: 'Dashed outline for the predicted period' },
+      { key: 'predictedBg', label: 'Predicted', hint: 'Background color for predicted period days' },
       { key: 'fertile', label: 'Fertile', hint: 'Fertile window days' },
-      { key: 'ovulation', label: 'Ovulation', hint: 'Ovulation day dot' },
+      { key: 'ovulation', label: 'Ovulation', hint: 'Ovulation day background' },
     ],
   },
   {

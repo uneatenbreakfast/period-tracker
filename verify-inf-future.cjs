@@ -38,12 +38,12 @@ const isoAdd = (iso, n) => {
     [...document.querySelectorAll('[data-month]')].map((e) => e.getAttribute('data-month')));
   results.initialMonths = months0.length;
 
-  // Dashed predicted cells present in the initial window (near-future month)?
-  // Predicted days draw their dashed outline on the inset strip span, so the
-  // class is on a child of the day button, not on the button itself.
+  // Predicted cells present in the initial window (near-future month)?
+  // Predicted days draw a solid fill on the inset strip span (data-origin),
+  // so the marker is on a child of the day button, not on the button itself.
   const nearPred = await page.evaluate(() => {
     const btns = [...document.querySelectorAll('[data-calendar-scroll] button[aria-label]')];
-    return btns.filter((b) => !!b.querySelector('.border-dashed')).length;
+    return btns.filter((b) => !!b.querySelector('[data-origin="predicted"]')).length;
   });
   results.nearFuturePredictedCells = nearPred;
 
@@ -65,10 +65,10 @@ const isoAdd = (iso, n) => {
 
   // Now verify predictions exist in the FAR future month(s) that were appended.
   const farPred = await page.evaluate(() => {
-    // Days 6–12 months ahead of today: predicted period cells should be dashed.
+    // Days 6–12 months ahead of today: predicted period cells should be filled.
     const today = new Date();
     const btns = [...document.querySelectorAll('[data-calendar-scroll] button[aria-label]')];
-    let farDashed = 0;
+    let farFilled = 0;
     let farTotal = 0;
     for (const b of btns) {
       const iso = b.getAttribute('aria-label');
@@ -76,18 +76,18 @@ const isoAdd = (iso, n) => {
       const aheadMonths = (d.getFullYear() - today.getFullYear()) * 12 + (d.getMonth() - today.getMonth());
       if (aheadMonths >= 6 && aheadMonths <= 14) {
         farTotal++;
-        if (b.querySelector('.border-dashed')) farDashed++;
+        if (b.querySelector('[data-origin="predicted"]')) farFilled++;
       }
     }
-    return { farTotal, farDashed };
+    return { farTotal, farFilled };
   });
   results.farFuturePredicted = farPred;
 
-  // Also confirm some dashed predicted cells exist somewhere in the whole grid.
-  const totalDashed = await page.evaluate(() =>
+  // Also confirm some filled predicted cells exist somewhere in the whole grid.
+  const totalFilled = await page.evaluate(() =>
     [...document.querySelectorAll('[data-calendar-scroll] button[aria-label]')]
-      .filter((b) => !!b.querySelector('.border-dashed')).length);
-  results.totalDashedCells = totalDashed;
+      .filter((b) => !!b.querySelector('[data-origin="predicted"]')).length);
+  results.totalFilledCells = totalFilled;
 
   console.log(JSON.stringify(results, null, 2));
   await browser.close();

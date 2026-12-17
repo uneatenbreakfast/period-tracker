@@ -13,7 +13,7 @@
 import { addDays } from './dates'
 import type { MonthCell } from './dates'
 import type { CalendarStyle } from '../types'
-import { contrastRing, darken, desaturate, hexToRgb, lighten } from './color'
+import { contrastRing, darken, hexToRgb } from './color'
 
 export type DayShape = 'single' | 'start' | 'middle' | 'end'
 
@@ -78,29 +78,20 @@ export function monthScoopClass(
 
 export function cellHighlightClass(
   shape: DayShape,
-  shapeOrigin?: 'period' | 'fertile' | 'predicted',
+  _shapeOrigin?: 'period' | 'fertile' | 'predicted',
 ): string {
   // Keep only vertical inset. Connected days must touch side-to-side so the
   // range reads as one continuous strip across adjacent cells.
   // Range strips use explicit top/bottom offsets so their inset cannot be lost
   // when combined with calendar cell layout classes.
   const inset = 'absolute inset-y-[8px]'
-  const geometry = shape === 'single'
+  return shape === 'single'
     ? `${inset} left-[10px] right-[10px] rounded-full`
     : shape === 'start'
       ? `${inset} left-0 w-full rounded-l-full rounded-r-none`
       : shape === 'end'
         ? `${inset} right-0 w-full rounded-r-full rounded-l-none`
         : `${inset} left-0 right-0 rounded-none`
-  if (shapeOrigin !== 'predicted') return geometry
-  const border = shape === 'single'
-    ? 'border'
-    : shape === 'start'
-      ? 'border-y border-l'
-      : shape === 'end'
-        ? 'border-y border-r'
-        : 'border-y'
-  return `${geometry} ${border} border-dashed`
 }
 
 /** Inline cap geometry prevents range caps being lost to utility overrides. */
@@ -123,12 +114,6 @@ export function cellLayoutClass(shape: DayShape | null): string {
   if (shape) return 'w-full rounded-none'
   return 'mx-auto w-full max-w-11 rounded-full'
 }
-
-/**
- * Border-side classes for a predicted-day strip — width/dash only; the color
- * lives in `cellFillStyle` (user-pickable, BLOOM-0022). The dashed outline
- * wraps the whole run, not each cell — middle cells skip left/right borders.
- */
 
 /**
  * Fill/text classes for a day cell. COLOR utilities live in `cellFillStyle`
@@ -184,22 +169,14 @@ export function cellFillStyle(
     if (shapeOrigin === 'fertile') return { backgroundColor: style.fertile, color: darken(style.fertile, 0.42) }
 
     if (shapeOrigin === 'predicted') {
-      return {
-        backgroundColor: desaturate(style.period, 0.35),
-        borderColor: style.predicted,
-        color: style.predicted,
-      }
+      return { backgroundColor: style.predictedBg, color: darken(style.predictedBg, 0.42) }
     }
     return _monthTint ? {} : { backgroundColor: style.period }
   }
   if (fertile) return { backgroundColor: style.fertile, color: darken(style.fertile, 0.42) }
 
   if (predicted) {
-    return {
-      backgroundColor: desaturate(style.period, 0.35),
-      borderColor: style.predicted,
-      color: style.predicted,
-    }
+    return { backgroundColor: style.predictedBg, color: darken(style.predictedBg, 0.42) }
   }
   return {}
 }
@@ -249,22 +226,16 @@ export function fertileOverlapStyle(shape: DayShape, color: string): React.CSSPr
   return { ...fertileRunStyle(shape, color), mixBlendMode: 'multiply' }
 }
 
-/** Soft ring shade for the ovulation dot — the fill lightened ~55% to white. */
-export function ovulationRing(style: CalendarStyle): string {
-  return lighten(style.ovulation, 0.55)
-}
-
 /**
  * Selection ring shade for a SELECTED day. Every selected cell draws the
  * SAME fixed-size inner circle (Calendar renders it once) — only the shade
- * varies. Cells with no solid fill (plain days, dashed predicted cells) get
- * the static light rose; cells on a solid user-pickable fill (period /
- * fertile runs, drag preview) INVERT relative to that fill so the
- * ring never disappears into the highlight. Never null: a marker must exist
- * on every selected cell, at the same geometry, so selection reads
- * consistently whatever the cell holds.
+ * varies. Cells with no solid fill (plain days) get the static light rose;
+ * cells on a solid user-pickable fill (period / fertile / predicted runs,
+ * drag preview) INVERT relative to that fill so the ring never disappears
+ * into the highlight. Never null: a marker must exist on every selected cell,
+ * at the same geometry, so selection reads consistently whatever the cell holds.
  */
-export const SELECTION_RING_PLAIN = '#e89db9' // rose-300 — matches predicted dash
+export const SELECTION_RING_PLAIN = '#e89db9' // rose-300
 
 export function selectionRingColor(
   shape: DayShape | null,
@@ -275,11 +246,19 @@ export function selectionRingColor(
     ? null
     : shapeOrigin === 'fertile'
       ? style.fertile
-
-        : shapeOrigin === 'predicted'
-          ? null
-          : style.period // committed period, or drag preview (origin undefined)
+      : shapeOrigin === 'predicted'
+        ? style.predictedBg
+        : style.period // committed period, or drag preview (origin undefined)
   return fill ? contrastRing(fill) : SELECTION_RING_PLAIN
+}
+
+/**
+ * Selection ring shade for a SELECTED ovulation day. The ovulation marker is
+ * a solid circle in the user-pickable Ovulation color, so the ring inverts
+ * against that fill (same rule as every other solid-fill cell).
+ */
+export function ovulationSelectionRingColor(style: CalendarStyle): string {
+  return contrastRing(style.ovulation)
 }
 
 /**

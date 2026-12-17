@@ -12,8 +12,8 @@ export interface DayEntry {
 export interface CalendarStyle {
   /** Period days fill (cells + legend swatch). Also drives the trend-bar period segment and ring period phase. */
   period: string
-  /** Predicted period — dashed outline + day text. */
-  predicted: string
+  /** Predicted period days background fill. */
+  predictedBg: string
   /** Fertile window days fill. */
   fertile: string
   /** Ovulation day dot. */
