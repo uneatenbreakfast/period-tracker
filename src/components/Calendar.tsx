@@ -918,7 +918,10 @@ export default function Calendar({
                         />
                       ) : null}
                       {editHandle === 'start' ? grip : null}
-                      <span className="relative z-10 flex items-center justify-center">
+                      <span
+                        className="relative z-10 flex items-center justify-center"
+                        style={isOvulation ? { color: '#fff' } : undefined}
+                      >
                         <span>{Number(cell.iso.slice(8))}</span>
                       </span>
                       {isMonthStart && (

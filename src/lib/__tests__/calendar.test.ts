@@ -25,6 +25,10 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain("data-selection-ring={selectionBorderColor ? 'true' : undefined}")
   })
 
+  it('renders the ovulation day number in white', () => {
+    expect(source).toContain("style={isOvulation ? { color: '#fff' } : undefined}")
+  })
+
   it('uses the ovulation background setting for the ovulation circle', () => {
     expect(source).toContain('const ovulationRingColor = isOvulation ? calStyle.ovulation : null')
     // Strip fill and text shade are derived in cellFillStyle (rangeStyle), so
