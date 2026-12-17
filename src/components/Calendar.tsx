@@ -1007,7 +1007,7 @@ export default function Calendar({
           data-testid="calendar-cycle-day"
           className="flex flex-col items-start gap-0.5 px-4 text-left text-sm font-bold text-ink-soft"
         >
-          <span data-testid="calendar-cycle-date" className={`text-xl font-extrabold ${TODAY_ACCENT_CLASS}`}>
+          <span data-testid="calendar-cycle-date" className={`text-xl font-semibold ${TODAY_ACCENT_CLASS}`}>
             {fmtDay(displayedDate)}
           </span>
           <span>

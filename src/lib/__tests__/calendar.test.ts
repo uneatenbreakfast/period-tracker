@@ -148,6 +148,15 @@ describe('calendar ovulation marker', () => {
     expect(accentTokens(dateSpan!)).toContain(accentValue)
   })
 
+  it('renders the date text with semibold weight, not extra-bold', () => {
+    const dateSpan = /data-testid="calendar-cycle-date"[^>]*className=\{?[`"]([^`"]*)[`"]/.exec(source)?.[1]
+    expect(dateSpan).toBeTruthy()
+    const tokens = dateSpan!.split(/\s+/)
+    expect(tokens).toContain('font-semibold')
+    expect(tokens).not.toContain('font-extrabold')
+    expect(tokens).not.toContain('font-black')
+  })
+
   it('rounds month-tint corners without sharp L-shaped wraps', () => {
     expect(source).toContain('calStyle.monthTint')
     expect(source).toContain('backgroundColor: calStyle.monthTint')
