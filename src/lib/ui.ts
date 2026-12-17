@@ -41,6 +41,11 @@ export function formatRange(start: string, end: string): string {
   return `${formatDayShort(start)} - ${formatDayShort(end)}`
 }
 
+/** "21 Jul - 15 Aug 2026" — inclusive span plus the year, for the detail heading. */
+export function formatRangeYear(start: string, end: string): string {
+  return `${formatRange(start, end)} ${end.slice(0, 4)}`
+}
+
 /** English ordinal suffix: 1st, 2nd, 3rd, 11th, 21st… */
 export function ordinal(n: number): string {
   const mod100 = n % 100

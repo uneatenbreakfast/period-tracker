@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import MenstrualHealthCard from '../../components/MenstrualHealthCard'
 import SummaryStageCard from '../../components/SummaryStageCard'
 import TrendsCard from '../../components/TrendsCard'
+import CycleDetailCard from '../../components/CycleDetailCard'
 import {
   DROP_BBOX,
   DROP_PATH,
@@ -13,6 +14,7 @@ import {
 } from '../../components/CycleRing'
 import type { DayEntry, Prediction, Settings, Snapshot } from '../../types'
 import { mixHex } from '../color'
+import { cycleTrends } from '../cycle'
 import { DEFAULT_SETTINGS } from '../settings'
 
 // Render assertions, not source tokens: these tests fail if the card's real
@@ -410,5 +412,47 @@ describe('trends stat tile period icon and bar marker sizes', () => {
     expect(marker![0]).not.toContain('h-[18px]')
     const flower = /<svg[^>]*aria-label="Ovulation day"[^>]*>/.exec(html)
     expect(flower![0]).toContain('h-2.5 w-2.5')
+  })
+
+  it('renders the Day/Days unit text extrabold like the number', () => {
+    const html = renderCard(settings)
+    const units = html.match(/<span class="ml-1 text-xs[^"]*">(Day|Days)<\/span>/g) ?? []
+    expect(units).toHaveLength(3)
+    for (const unit of units) expect(unit).toContain('font-extrabold')
+    // The number keeps font-extrabold; the unit must not fall back to a light weight.
+    const number = /<span class="block text-lg[^"]*">/.exec(html)
+    expect(number).not.toBeNull()
+    expect(number![0]).toContain('font-extrabold')
+  })
+})
+
+describe('shared stage badges', () => {
+  it('paints the same white stage glyph in the Trends tile and the detail row', () => {
+    const list = renderToStaticMarkup(
+      createElement(TrendsCard, {
+        snap: { version: 1, entries, settings, updatedAt: '2026-03-11T00:00:00.000Z' },
+        settings,
+      }),
+    )
+    const { rows } = cycleTrends(entries, settings)
+    const snap: Snapshot = { version: 1, entries, settings, updatedAt: '2026-03-11T00:00:00.000Z' }
+    const detail = renderToStaticMarkup(
+      createElement(CycleDetailCard, { snap, settings, row: rows[0], onBack: () => {} }),
+    )
+    const glyph = (html: string, testId: string): string => {
+      const tile = html.split(`data-testid="${testId}"`)[1]
+      const inner = /<svg[^>]*>([\s\S]*?)<\/svg>/.exec(tile)
+      expect(inner).not.toBeNull()
+      return inner![1]
+    }
+    const listDrop = glyph(list, 'stat-period')
+    const detailDrop = glyph(detail, 'detail-period')
+    expect(listDrop).toContain('fill="#ffffff"')
+    expect(detailDrop).toBe(listDrop)
+
+    const listFlower = glyph(list, 'stat-ovulation')
+    const detailFlower = glyph(detail, 'detail-ovulation')
+    expect(listFlower).toContain('fill="#ffffff"')
+    expect(detailFlower).toBe(listFlower)
   })
 })

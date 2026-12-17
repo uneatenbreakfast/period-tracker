@@ -37,6 +37,14 @@ const cycles = [
   cycles.forEach(({ start, days }) => {
     for (let i = 0; i < days; i++) seed.push({ date: isoAdd(start, i), flow: i % 2 ? 'medium' : 'light', symptoms: [] });
   });
+  // Symptoms inside the 23 Jun cycle: cramps on days 1-2, headache on day 5.
+  const sym = (iso, list) => {
+    const e = seed.find((s) => s.date === iso);
+    if (e) e.symptoms = list;
+  };
+  sym('2026-06-23', ['cramps']);
+  sym('2026-06-24', ['cramps']);
+  sym('2026-06-27', ['headache']);
 
   await page.goto(BASE, { waitUntil: 'networkidle0' });
   await page.evaluate(() => localStorage.clear());
@@ -162,20 +170,111 @@ const cycles = [
     else fail('marker circle color wrong: ' + bar.markerCircle);
   }
 
-  // STEP 5 — expand detail: fertile window + next period
-  await page.click('[data-testid="cycle-row-2026-07-21"]');
+  // STEP 5 — a cycle row opens the cycle detail page (23 Jun cycle = 28 days, ovulation day 15)
+  await page.click('[data-testid="cycle-row-2026-06-23"]');
   await page.waitForTimeout(200);
   const detail = await page.evaluate(() => {
-    const el = document.querySelector('[data-testid="cycle-detail-2026-07-21"]');
-    return el ? el.innerText.replace(/\n/g, ' ') : null;
+    const t = (id) => {
+      const el = document.querySelector(`[data-testid="${id}"]`);
+      return el ? el.innerText.replace(/\n/g, ' ') : null;
+    };
+    const loggedDays = (key) => {
+      const li = document.querySelector(`[data-testid="cycle-metric-${key}"]`);
+      if (!li) return null;
+      // one grid cell per cycle day; logged cells hold the dot with data-logged="true"
+      const cells = [...li.querySelectorAll('div > span')];
+      return cells
+        .map((cell, i) => (cell.querySelector('[data-logged="true"]') ? i + 1 : null))
+        .filter((d) => d !== null);
+    };
+    return {
+      page: !!document.querySelector('[data-testid="cycle-detail-page"]'),
+      list: !!document.querySelector('[data-testid="my-cycles-card"]'),
+      title: t('cycle-detail-title'),
+      period: t('detail-period'),
+      ovulation: t('detail-ovulation'),
+      cycle: t('detail-cycle'),
+      dots: document.querySelectorAll('[data-testid="detail-day-dots"] > span').length,
+      bar: !!document.querySelector('[data-testid="cycle-bar-2026-06-23"]'),
+      cramps: t('cycle-metric-cramps'),
+      headache: t('cycle-metric-headache'),
+      // 1-based day columns whose dot carries data-logged="true"
+      crampDays: loggedDays('cramps'),
+      headacheDays: loggedDays('headache'),
+      back: !!document.querySelector('[data-testid="cycle-detail-back"]'),
+    };
   });
-  if (detail && detail.includes('Fertile window: 28 Jul – 3 Aug') && detail.includes('Next period: 16 Aug')) ok('detail: fertile window 28 Jul – 3 Aug, next period 16 Aug');
-  else fail('detail wrong: ' + JSON.stringify(detail));
-  await page.screenshot({ path: '/tmp/bloom-trends-expanded.png' });
+  if (detail.page && !detail.list) ok('cycle row opens the detail page and hides the list');
+  else fail('detail page missing or list still shown: ' + JSON.stringify(detail));
+  if (detail.title === '23 Jun - 20 Jul 2026') ok('detail title: 23 Jun - 20 Jul 2026');
+  else fail('detail title wrong: ' + JSON.stringify(detail.title));
+  if (detail.period && detail.period.includes('5 Days') && detail.period.includes('23 Jun - 27 Jun')) ok('detail period row: 5 Days, 23 Jun - 27 Jun');
+  else fail('detail period row wrong: ' + JSON.stringify(detail.period));
+  if (detail.ovulation && detail.ovulation.includes('15th Cycle Day') && detail.ovulation.includes('7 Jul')) ok('detail ovulation row: 15th Cycle Day, 7 Jul');
+  else fail('detail ovulation row wrong: ' + JSON.stringify(detail.ovulation));
+  if (detail.cycle && detail.cycle.includes('28 Days') && detail.cycle.includes('23 Jun - 20 Jul')) ok('detail cycle row: 28 Days, 23 Jun - 20 Jul');
+  else fail('detail cycle row wrong: ' + JSON.stringify(detail.cycle));
+  if (detail.dots === 28) ok('day scale has 28 dots');
+  else fail('day scale dots wrong: ' + detail.dots);
+  if (detail.bar) ok('detail page draws the cycle bar');
+  else fail('detail cycle bar missing');
+  if (detail.cramps && detail.headache) ok('metrics: cramps + headache rows present');
+  else fail('metric rows missing: ' + JSON.stringify({ cramps: detail.cramps, headache: detail.headache }));
+  if (Array.isArray(detail.crampDays) && detail.crampDays.length === 2 && detail.crampDays[0] === 1 && detail.crampDays[1] === 2)
+    ok('cramps dots land on days 1 and 2 (2 logged dots)');
+  else fail('cramps dots wrong: ' + JSON.stringify(detail.crampDays));
+  if (Array.isArray(detail.headacheDays) && detail.headacheDays.length === 1 && detail.headacheDays[0] === 5)
+    ok('headache dot lands on day 5');
+  else fail('headache dots wrong: ' + JSON.stringify(detail.headacheDays));
+  if (detail.back) ok('back control present');
+  else fail('back control missing');
+  await page.screenshot({ path: '/tmp/bloom-cycle-detail.png' });
 
-  // collapse
-  await page.click('[data-testid="cycle-row-2026-07-21"]');
-  await page.waitForTimeout(150);
+  // back returns to the MY CYCLES list
+  await page.click('[data-testid="cycle-detail-back"]');
+  await page.waitForTimeout(200);
+  const afterBack = await page.evaluate(() => ({
+    list: !!document.querySelector('[data-testid="my-cycles-card"]'),
+    detail: !!document.querySelector('[data-testid="cycle-detail-page"]'),
+    rows: document.querySelectorAll('[data-testid^="cycle-row-"]').length,
+  }));
+  if (afterBack.list && !afterBack.detail && afterBack.rows === 6) ok('back returns to the 6-row MY CYCLES list');
+  else fail('back navigation wrong: ' + JSON.stringify(afterBack));
+
+  // STEP 5b — a row tapped near the bottom of the list opens at the top, and
+  // Back restores the list's previous scroll offset.
+  await page.setViewportSize({ width: 430, height: 520 });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(100);
+  const listScroll = await page.evaluate(() => ({
+    y: Math.round(window.scrollY),
+    max: document.documentElement.scrollHeight - window.innerHeight,
+  }));
+  if (listScroll.y > 100) ok(`list scrolled near the bottom (y=${listScroll.y})`);
+  else fail('list did not scroll, cannot test scroll reset: ' + JSON.stringify(listScroll));
+  await page.click('[data-testid="cycle-row-2026-03-15"]');
+  await page.waitForTimeout(200);
+  const openState = await page.evaluate(() => {
+    const title = document.querySelector('[data-testid="cycle-detail-title"]');
+    const back = document.querySelector('[data-testid="cycle-detail-back"]');
+    const tr = title ? title.getBoundingClientRect() : null;
+    const br = back ? back.getBoundingClientRect() : null;
+    return {
+      y: Math.round(window.scrollY),
+      inView: !!tr && tr.top >= 0 && tr.bottom <= window.innerHeight,
+      backInView: !!br && br.top >= 0 && br.bottom <= window.innerHeight,
+    };
+  });
+  if (openState.y === 0 && openState.inView && openState.backInView)
+    ok('detail opens at the top: title and Back control in the viewport');
+  else fail('detail page did not reset scroll on open: ' + JSON.stringify(openState));
+  await page.click('[data-testid="cycle-detail-back"]');
+  await page.waitForTimeout(200);
+  const restored = await page.evaluate(() => Math.round(window.scrollY));
+  if (Math.abs(restored - listScroll.y) <= 2)
+    ok(`Back restores the list offset (y=${restored})`);
+  else fail(`Back scroll offset wrong: got ${restored}, want ${listScroll.y}`);
+  await page.setViewportSize({ width: 430, height: 932 });
 
   // STEP 6 — back to calendar tab: calendar grid only, no cards
   await page.click('nav[aria-label="Views"] button:has-text("Calendar")');

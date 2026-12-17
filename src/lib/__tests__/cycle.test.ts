@@ -720,12 +720,18 @@ describe('cycleBarLayout', () => {
 
   it('window start is NOT pushed past the period when ovulation sits right after it', () => {
     // 23-day cycle, 5-day period, ovulation day 11 → window day 6..11, clear of the 5-day period
-    const l1 = cycleBarLayout(refRow({ periodLength: 5, ovulationDay: 11, cycleLength: 23 }), 28)
+    const l1 = cycleBarLayout(
+      refRow({ periodLength: 5, ovulationDay: 11, cycleLength: 23, end: '2026-08-12' }),
+      28,
+    )
     expect(l1.fertileStart).toBeCloseTo(5 / 23, 6)
     expect(l1.fertileEnd).toBeCloseTo(11 / 23, 6)
     expect(l1.showOverlap).toBe(false)
     // ovulation day 6 → raw window start is day 1 (0/23): the window overlaps the period
-    const l2 = cycleBarLayout(refRow({ periodLength: 5, ovulationDay: 6, cycleLength: 23 }), 28)
+    const l2 = cycleBarLayout(
+      refRow({ periodLength: 5, ovulationDay: 6, cycleLength: 23, end: '2026-08-12' }),
+      28,
+    )
     expect(l2.fertileStart).toBeCloseTo(0, 6)
     expect(l2.fertileEnd).toBeCloseTo(6 / 23, 6)
     expect(l2.showFertile).toBe(true)
@@ -737,7 +743,10 @@ describe('cycleBarLayout', () => {
 
   it('overlap band is the intersection of period and fertile segments', () => {
     // 28-day cycle, 7-day period, ovulation day 10 → fertile day 5..10, period day 1..7
-    const l = cycleBarLayout(refRow({ periodLength: 7, ovulationDay: 10, cycleLength: 28 }), 28)
+    const l = cycleBarLayout(
+      refRow({ periodLength: 7, ovulationDay: 10, cycleLength: 28, end: '2026-08-17' }),
+      28,
+    )
     expect(l.periodEnd).toBeCloseTo(7 / 28, 6)
     expect(l.fertileStart).toBeCloseTo(4 / 28, 6)
     expect(l.fertileEnd).toBeCloseTo(10 / 28, 6)
@@ -760,7 +769,7 @@ describe('cycleBarLayout', () => {
   })
 
   it('single-record row falls back to period length for the track', () => {
-    const l = cycleBarLayout(refRow({ cycleLength: null }), 5)
+    const l = cycleBarLayout(refRow({ cycleLength: null, end: '2026-07-25' }), 5)
     expect(l.trackWidth).toBe(1)
     expect(l.periodEnd).toBe(1)
     expect(l.showFertile).toBe(false)

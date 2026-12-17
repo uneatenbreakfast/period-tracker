@@ -183,7 +183,7 @@ export interface CycleBarLayout {
  * visual reference's geometry.
  */
 export function cycleBarLayout(row: CycleTrendRow, maxCycleLength: number): CycleBarLayout {
-  const len = row.cycleLength ?? row.periodLength
+  const len = cycleRowSpanDays(row)
   const ovulationIdx = row.ovulationDay === null ? null : row.ovulationDay - 1
   const periodEnd = len > 0 ? Math.min(1, row.periodLength / len) : 1
   const fertileStart =
@@ -206,6 +206,15 @@ export function cycleBarLayout(row: CycleTrendRow, maxCycleLength: number): Cycl
     showFertile,
     ovulationIdx,
   }
+}
+
+/**
+ * Days the row's own displayed range covers (inclusive). The cycle length and
+ * the display span agree for real and predicted rows; an outlier row ends on
+ * its last period day, so its span is the period only.
+ */
+export function cycleRowSpanDays(row: CycleTrendRow): number {
+  return Math.max(1, diffDays(row.end, row.start) + 1)
 }
 
 /** One entry of the Trends cycle list: a year header or a cycle row. */

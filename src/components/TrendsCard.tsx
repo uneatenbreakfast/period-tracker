@@ -1,49 +1,10 @@
-import { useMemo, useState } from 'react'
-import type { CalendarStyle, Settings, Snapshot } from '../types'
-import { cycleBarLayout, cycleTrends, trendListEntries, type CycleTrendRow } from '../lib/cycle'
-import { mixHex } from '../lib/color'
-import { formatDayShort, formatRange, ordinal } from '../lib/ui'
-import { DropGlyph, FlowerGlyph, GLYPH_CENTER, GLYPH_SIZE } from './StageGlyphs'
-
-/** Shared stage glyphs (Summary tab icons) drawn in a 32-unit square box. */
-type GlyphKind = 'drop' | 'flower'
-
-function StageGlyph({
-  kind,
-  color,
-  markColor,
-  rimColor,
-  filled = true,
-  className,
-  ...rest
-}: {
-  kind: GlyphKind
-  color: string
-  markColor?: string
-  rimColor?: string
-  /** Drop only: false draws the outline glyph, not a solid drop. */
-  filled?: boolean
-  className?: string
-} & React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox={`0 0 ${GLYPH_SIZE} ${GLYPH_SIZE}`} className={className} aria-hidden {...rest}>
-      {kind === 'drop' ? (
-        <DropGlyph cx={GLYPH_CENTER} cy={GLYPH_CENTER} color={color} filled={filled} rimColor={rimColor} />
-      ) : (
-        <FlowerGlyph center={GLYPH_CENTER} petalColor={color} markColor={markColor ?? color} />
-      )}
-    </svg>
-  )
-}
-
-function CalendarIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
-      <rect x="3" y="5" width="18" height="16" rx="3" />
-      <path d="M3 10h18M8 3v4M16 3v4" strokeLinecap="round" />
-    </svg>
-  )
-}
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { Settings, Snapshot } from '../types'
+import { cycleTrends, trendListEntries } from '../lib/cycle'
+import { formatRange, ordinal } from '../lib/ui'
+import { detailScrollY } from '../lib/detailScroll'
+import { CalendarIcon, CycleBar, StageBadge } from './CycleBar'
+import CycleDetailCard from './CycleDetailCard'
 
 interface StatTileProps {
   icon: React.ReactNode
@@ -69,76 +30,6 @@ function StatTile({ icon, value, unit, label, testId }: StatTileProps) {
   )
 }
 
-function CycleBar({
-  row,
-  style,
-  maxLen,
-}: {
-  row: CycleTrendRow
-  style: CalendarStyle
-  maxLen: number
-}) {
-  const l = cycleBarLayout(row, maxLen)
-  return (
-    <div
-      className="relative mt-2.5 h-[14px] rounded-full bg-[#e7ebee]"
-      style={{ width: `${l.trackWidth * 100}%` }}
-      data-testid={`cycle-bar-${row.start}`}
-    >
-      {l.showFertile && (
-        <div
-          className="absolute inset-y-0 rounded-full"
-          style={{
-            left: `${l.fertileStart * 100}%`,
-            width: `${(l.fertileEnd - l.fertileStart) * 100}%`,
-            backgroundColor: style.trendFertile,
-          }}
-          data-testid="cycle-bar-fertile"
-        />
-      )}
-      <div
-        className="absolute inset-y-0 left-0 rounded-full"
-        style={{ width: `${l.periodEnd * 100}%`, backgroundColor: style.period }}
-        data-testid="cycle-bar-period"
-      />
-      {l.showOverlap && (
-        <div
-          className="absolute inset-y-0 rounded-full"
-          style={{
-            left: `${l.overlapStart * 100}%`,
-            width: `${(l.overlapEnd - l.overlapStart) * 100}%`,
-            backgroundColor: mixHex(style.period, style.trendFertile, 0.5),
-          }}
-          data-testid="cycle-bar-overlap"
-        />
-      )}
-      {/* White drop with the user's period rim so it stays legible on pale period picks. */}
-      <StageGlyph
-        kind="drop"
-        color="#ffffff"
-        rimColor={style.period}
-        className="absolute left-[7px] top-1/2 z-10 h-3 w-3 -translate-x-1/2 -translate-y-1/2"
-        aria-label="Period start"
-      />
-      {l.showFertile && (
-        <span
-          className="absolute top-1/2 z-10 flex h-3.5 w-3.5 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full"
-          style={{ right: `${(1 - l.fertileEnd) * 100}%`, backgroundColor: style.trendOvulation }}
-          data-testid="cycle-bar-ovulation-marker"
-        >
-          <StageGlyph
-            kind="flower"
-            color="#ffffff"
-            markColor={style.trendOvulation}
-            className="h-2.5 w-2.5"
-            aria-label="Ovulation day"
-          />
-        </span>
-      )}
-    </div>
-  )
-}
-
 interface TrendsCardProps {
   snap: Snapshot
   /** User prediction defaults — seed the trends averages when data is thin (BLOOM-0002). */
@@ -147,13 +38,32 @@ interface TrendsCardProps {
 
 export default function TrendsCard({ snap, settings }: TrendsCardProps) {
   const { rows, stats } = useMemo(() => cycleTrends(snap.entries, settings), [snap.entries, settings])
-  const [openStart, setOpenStart] = useState<string | null>(null)
+  /** Cycle whose detail page is open; null shows the averages + MY CYCLES list. */
+  const [detailStart, setDetailStart] = useState<string | null>(null)
   const maxLen = useMemo(
     () => rows.reduce((m, r) => Math.max(m, r.cycleLength ?? r.periodLength), 0),
     [rows],
   )
   // Newest cycle first, with a year header wherever the year changes.
   const listEntries = useMemo(() => trendListEntries([...rows].reverse()), [rows])
+  const detailRow = detailStart === null ? null : rows.find((r) => r.start === detailStart) ?? null
+
+  // The list and the detail page share one page flow: remember where the list
+  // was, jump to the top when the detail page replaces it, and restore on Back.
+  const savedScrollY = useRef(0)
+  const wasDetailOpen = useRef(false)
+  useLayoutEffect(() => {
+    const isOpen = detailStart !== null
+    const target = detailScrollY(wasDetailOpen.current, isOpen, savedScrollY.current)
+    wasDetailOpen.current = isOpen
+    if (target !== null) window.scrollTo(0, target)
+  }, [detailStart])
+
+  if (detailRow) {
+    return (
+      <CycleDetailCard snap={snap} settings={settings} row={detailRow} onBack={() => setDetailStart(null)} />
+    )
+  }
 
   if (rows.length === 0) {
     return (
@@ -177,29 +87,19 @@ export default function TrendsCard({ snap, settings }: TrendsCardProps) {
         <div className="grid grid-cols-2 gap-x-2.5 gap-y-4">
           {statsTile(
             'stat-period',
-            <span
-              className="flex h-9 w-9 items-center justify-center rounded-full"
-              style={{ backgroundColor: settings.style.period }}
-            >
-              <StageGlyph kind="drop" color="#ffffff" className="h-5 w-5" />
-            </span>,
+            <StageBadge kind="drop" color={settings.style.period} size="stat" />,
             stats.avgPeriodLength === null ? null : String(stats.avgPeriodLength),
             'Days',
             'Average Period Length',
           )}
           {statsTile(
             'stat-ovulation',
-            <span
-              className="flex h-9 w-9 items-center justify-center rounded-full"
-              style={{ backgroundColor: settings.style.trendOvulation }}
-            >
-              <StageGlyph
-                kind="flower"
-                color="#ffffff"
-                markColor={settings.style.trendOvulation}
-                className="h-5 w-5"
-              />
-            </span>,
+            <StageBadge
+              kind="flower"
+              color={settings.style.trendOvulation}
+              markColor={settings.style.trendOvulation}
+              size="stat"
+            />,
             stats.avgOvulationDay === null ? null : ordinal(stats.avgOvulationDay),
             'Day',
             'Average Estimated Ovulation',
@@ -235,10 +135,12 @@ export default function TrendsCard({ snap, settings }: TrendsCardProps) {
               <li key={entry.row.start} className="border-b border-[#eceef0] px-4 last:border-b-0">
                 <button
                   type="button"
-                  onClick={() => setOpenStart(openStart === entry.row.start ? null : entry.row.start)}
+                  onClick={() => {
+                    savedScrollY.current = window.scrollY
+                    setDetailStart(entry.row.start)
+                  }}
                   className="w-full pb-3 pt-3 text-left"
                   data-testid={`cycle-row-${entry.row.start}`}
-                  aria-expanded={openStart === entry.row.start}
                 >
                   <span className="flex items-center justify-between gap-2">
                     <span className="text-[15px] font-bold leading-6 text-[#4b4e57]">
@@ -252,12 +154,7 @@ export default function TrendsCard({ snap, settings }: TrendsCardProps) {
                         Outlier · omitted from averages
                       </span>
                     )}
-                    <span
-                      className={`shrink-0 text-lg leading-none text-[#878787] transition-transform duration-150 ${
-                        openStart === entry.row.start ? 'rotate-90' : ''
-                      }`}
-                      aria-hidden
-                    >
+                    <span className="shrink-0 text-lg leading-none text-[#878787]" aria-hidden>
                       ›
                     </span>
                   </span>
@@ -273,20 +170,6 @@ export default function TrendsCard({ snap, settings }: TrendsCardProps) {
                   </span>
                   <CycleBar row={entry.row} style={settings.style} maxLen={maxLen} />
                 </button>
-                {openStart === entry.row.start && entry.row.nextStart && (
-                  <div
-                    className="-mt-1 mb-3 flex flex-col gap-1 rounded-xl bg-[#f5f6f7] px-3 py-2.5 text-xs font-medium text-[#6e747a]"
-                    data-testid={`cycle-detail-${entry.row.start}`}
-                  >
-                    <span>
-                      Fertile window:{' '}
-                      {entry.row.fertileWindow
-                        ? `${formatDayShort(entry.row.fertileWindow.start)} – ${formatDayShort(entry.row.fertileWindow.end)}`
-                        : '—'}
-                    </span>
-                    <span>Next period: {formatDayShort(entry.row.nextStart)}</span>
-                  </div>
-                )}
               </li>
             ),
           )}

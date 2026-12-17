@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { formatDayShort, formatRange, ordinal } from '../ui'
+import { formatDayShort, formatRange, formatRangeYear, ordinal } from '../ui'
 
 const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8')
 
@@ -21,6 +21,11 @@ describe('formatRange', () => {
   it('inclusive span with en dash separator', () => {
     expect(formatRange('2026-07-21', '2026-08-15')).toBe('21 Jul - 15 Aug')
     expect(formatRange('2026-03-15', '2026-04-09')).toBe('15 Mar - 9 Apr')
+  })
+
+  it('appends the year after the date range', () => {
+    expect(formatRangeYear('2026-07-21', '2026-08-15')).toBe('21 Jul - 15 Aug 2026')
+    expect(formatRangeYear('2012-02-14', '2012-02-18')).toBe('14 Feb - 18 Feb 2012')
   })
 })
 
