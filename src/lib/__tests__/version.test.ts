@@ -14,16 +14,21 @@ describe('versioning system', () => {
   })
 
   it('bump-version.sh auto-increments VERSION', () => {
-    const before = readVersion()
+    const rawBefore = readFileSync(VERSION_PATH, 'utf8')
+    const before = Number(rawBefore.trim())
     execFileSync('bash', [resolve(process.cwd(), 'scripts/bump-version.sh')], {
       cwd: process.cwd(),
     })
     try {
       expect(readVersion()).toBe(before + 1)
     } finally {
-      // restore — tests must not leave the repo dirty
-      writeFileSync(VERSION_PATH, `${before}\n`)
+      // restore the exact bytes — tests must not leave the repo dirty.
+      // Writing `${before}\n` added a trailing newline the repo's VERSION blob
+      // does not have, so every test run left ` M VERSION` behind and the
+      // dashboard merge gate saw an uncommitted change.
+      writeFileSync(VERSION_PATH, rawBefore)
     }
+    expect(readFileSync(VERSION_PATH, 'utf8')).toBe(rawBefore)
   })
 
   it('predev and prebuild hooks trigger the bump', () => {
