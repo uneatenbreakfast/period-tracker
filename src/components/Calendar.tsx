@@ -17,6 +17,7 @@ import {
 import type { MonthRef } from '../lib/dates'
 import { cancelHaptic, hapticLongPress, hapticTick } from '../lib/haptics'
 import { cycleDayLabel, forecastWindow, historicalEstimates } from '../lib/cycle'
+import { DAY_DATE_TEXT_CLASS } from '../lib/ui'
 import {
   armDrag,
   beginDrag,
@@ -1007,7 +1008,7 @@ export default function Calendar({
           data-testid="calendar-cycle-day"
           className="flex flex-col items-start gap-0.5 px-4 text-left text-sm font-bold text-ink-soft"
         >
-          <span data-testid="calendar-cycle-date" className={`text-xl font-semibold ${TODAY_ACCENT_CLASS}`}>
+          <span data-testid="calendar-cycle-date" className={`text-xl font-semibold ${DAY_DATE_TEXT_CLASS}`}>
             {fmtDay(displayedDate)}
           </span>
           <span>

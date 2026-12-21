@@ -1,5 +1,6 @@
 import type { CycleDayLabel } from '../lib/cycle'
 import { fromISODate } from '../lib/dates'
+import { DAY_DATE_TEXT_CLASS } from '../lib/ui'
 
 interface DaySummaryProps {
   date: string
@@ -30,7 +31,7 @@ export default function DaySummary({ date, label, onOpenForm, onClose }: DaySumm
       className="w-full border-t border-rose-100 bg-white px-4 pb-5 pt-4"
     >
       <div className="mb-1 flex items-start justify-between">
-        <h2 className="text-lg font-extrabold text-ink">{title}</h2>
+        <h2 className={`text-lg font-extrabold ${DAY_DATE_TEXT_CLASS}`}>{title}</h2>
         <button
           type="button"
           onClick={onClose}

@@ -127,25 +127,36 @@ describe('calendar ovulation marker', () => {
     expect(source).toContain("`Day ${cycleDay.day} of ${cycleDay.total}`")
   })
 
-  it('links the date colour to the TODAY label colour through one shared class', () => {
-    const accentValue = /export const TODAY_ACCENT_CLASS = '([^']+)'/.exec(source)?.[1]
-    expect(accentValue).toMatch(/^text-/)
-    const todayLabel = /className=\{?[`"]([^`"]*)[`"]\}?>\s*TODAY\s*</.exec(source)?.[1]
-    const dateSpan = /data-testid="calendar-cycle-date"[^>]*className=\{?[`"]([^`"]*)[`"]/.exec(source)?.[1]
-    expect(todayLabel).toBeTruthy()
+  it('links the calendar date colour to the day sheet date colour through one shared class', () => {
+    const sheetSource = fs.readFileSync(path.resolve(__dirname, '../../components/DaySheet.tsx'), 'utf8')
+    const summarySource = fs.readFileSync(
+      path.resolve(__dirname, '../../components/DaySummary.tsx'),
+      'utf8'
+    )
+    const uiSource = fs.readFileSync(path.resolve(__dirname, '../ui.ts'), 'utf8')
+    const sharedValue = /export const DAY_DATE_TEXT_CLASS = '([^']+)'/.exec(uiSource)?.[1]
+    expect(sharedValue).toMatch(/^text-/)
+    const dateSpan = /data-testid="calendar-cycle-date"[^>]*className=\{[`"]([^`"]*)[`"]/.exec(source)?.[1]
+    const sheetHeading = /<h2 className=\{[`"]([^`"]*)[`"]\}>\{title\}<\/h2>/.exec(sheetSource)?.[1]
+    const summaryHeading = /<h2 className=\{[`"]([^`"]*)[`"]\}>\{title\}<\/h2>/.exec(summarySource)?.[1]
     expect(dateSpan).toBeTruthy()
-    // Both spans must read the shared constant, not a typed copy of its value.
-    expect(todayLabel).toContain('${TODAY_ACCENT_CLASS}')
-    expect(dateSpan).toContain('${TODAY_ACCENT_CLASS}')
-    expect(todayLabel).not.toContain(accentValue!)
-    expect(dateSpan).not.toContain(accentValue!)
-    const accentTokens = (cls: string) =>
+    expect(sheetHeading).toBeTruthy()
+    expect(summaryHeading).toBeTruthy()
+    // Every heading must read the shared constant, not a typed copy of its value.
+    expect(dateSpan).toContain('${DAY_DATE_TEXT_CLASS}')
+    expect(sheetHeading).toContain('${DAY_DATE_TEXT_CLASS}')
+    expect(summaryHeading).toContain('${DAY_DATE_TEXT_CLASS}')
+    expect(dateSpan).not.toContain(sharedValue!)
+    expect(sheetHeading).not.toContain(sharedValue!)
+    expect(summaryHeading).not.toContain(sharedValue!)
+    const colourTokens = (cls: string) =>
       cls
-        .replace('${TODAY_ACCENT_CLASS}', accentValue!)
+        .replace('${DAY_DATE_TEXT_CLASS}', sharedValue!)
         .split(/\s+/)
-        .filter((token) => token.startsWith('text-gray') || token === accentValue)
-    expect(accentTokens(todayLabel!)).toEqual(accentTokens(dateSpan!))
-    expect(accentTokens(dateSpan!)).toContain(accentValue)
+        .filter((token) => token.startsWith('text-') && token !== 'text-xl' && token !== 'text-lg')
+    expect(colourTokens(dateSpan!)).toEqual(colourTokens(sheetHeading!))
+    expect(colourTokens(dateSpan!)).toEqual(colourTokens(summaryHeading!))
+    expect(colourTokens(dateSpan!)).toEqual([sharedValue])
   })
 
   it('renders the date text with semibold weight, not extra-bold', () => {

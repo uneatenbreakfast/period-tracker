@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { DayEntry, FlowLevel } from '../types'
 import { fromISODate } from '../lib/dates'
-import { FLOW_LEVELS, orderedSymptomKeys, SYMPTOMS } from '../lib/ui'
+import { DAY_DATE_TEXT_CLASS, FLOW_LEVELS, orderedSymptomKeys, SYMPTOMS } from '../lib/ui'
 
 interface DaySheetProps {
   date: string
@@ -71,7 +71,7 @@ export default function DaySheet({
       >
         <div className="mb-1 flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-extrabold text-ink">{title}</h2>
+            <h2 className={`text-lg font-extrabold ${DAY_DATE_TEXT_CLASS}`}>{title}</h2>
             <p className="text-xs text-ink-soft">{hasEntry ? 'Logged day — tap chips to edit' : 'Nothing logged yet'}</p>
           </div>
           <button

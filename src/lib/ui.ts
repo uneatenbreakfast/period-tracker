@@ -2,6 +2,9 @@ import type { DayEntry, Snapshot } from '../types'
 import { FLOW_LEVELS, SYMPTOMS, symptomLabel } from './symptoms'
 import { averageCycleLength, cycleLengths, detectCycles } from './cycle'
 
+/** Colour of the selected-day date text: the calendar date and the day sheet heading. */
+export const DAY_DATE_TEXT_CLASS = 'text-ink'
+
 /** Valid symptom keys for an entry, in catalog order. */
 export function orderedSymptomKeys(entry: DayEntry | undefined): string[] {
   if (!entry) return []
